@@ -48,7 +48,7 @@ The shared plugin package includes `requirements-core.txt` and its helper; a Pyt
 
 ## npm personal skills
 
-The prepared package is `@ravengeevee/universal-qa-agent` at version `0.1.6`. Registry availability and scope ownership are publication prerequisites; the following registry commands apply after publication.
+Version `0.1.6` is published as [@ravengeevee/universal-qa-agent](https://www.npmjs.com/package/@ravengeevee/universal-qa-agent). Install it globally, then set up the personal skills for your chosen agent:
 
 ```sh
 npm install -g @ravengeevee/universal-qa-agent
@@ -57,7 +57,7 @@ universal-qa-agent install --agent codex
 
 Select `claude` or `copilot` instead of `codex`, or repeat the setup for each host. Node.js 22+ runs the dependency-free launcher, which invokes the bundled Python personal-skill installer. Python 3.10+ is required. npm downloading the package does not change agent configuration; only the explicit `install --agent` command creates the selected host's skill symlinks or Windows junctions. Native marketplace plugins remain a separate alternative; do not enable both methods for the same host.
 
-To try a prepared release before registry publication, first obtain approval for `npm pack` and inspect the produced tarball as described in the [publishing guide](publishing.md#publish-the-npm-package). From the directory containing that reviewed tarball, install it locally into the global npm location:
+To try a locally built release, first obtain approval for `npm pack` and inspect the produced tarball as described in the [publishing guide](publishing.md#publish-the-npm-package). From the directory containing that reviewed tarball, install it locally into the global npm location:
 
 ```sh
 npm install -g ./ravengeevee-universal-qa-agent-0.1.6.tgz
@@ -298,7 +298,7 @@ Use the matching agent selection for Claude Code or Copilot. Preserve the existi
 | Source checkout is missing or ambiguous | Keep one discoverable source checkout, or select the intended `repo-profiles` directory with `UQA_PROFILES_DIR` or `--profiles-dir`. Installed plugin caches are not source candidates. |
 | Profile is missing or cannot be loaded | Onboard the exact repository identity/scope and review the reported validation or approval mismatch before proceeding. |
 | Jira cannot be retrieved | Connect an available Jira integration or supply the issue description and acceptance criteria. |
-| npm package is not found or access is denied | Confirm the package has been published, the configured registry is correct, and the requested scope is accessible. A prepared local package is not automatically available on npm. |
+| npm package is not found or access is denied | Confirm the requested version exists and your npm configuration can reach `https://registry.npmjs.org/`. The published package is `@ravengeevee/universal-qa-agent`; a locally built future version is not available on the registry until published. |
 | npm CLI cannot start Python | Install Python 3.10+ or set `UQA_PYTHON` to the absolute executable path of a prepared environment. |
 | npm setup rejects a transient execution cache | Install globally with npm, then invoke `universal-qa-agent` directly instead of through `npx` or `npm exec`. |
 

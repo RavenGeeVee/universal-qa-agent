@@ -15,7 +15,7 @@ For profile storage, keep a source checkout of [the repository](https://github.c
 
 ## Install
 
-For npm personal skills, the prepared package name is `@ravengeevee/universal-qa-agent`. After registry publication, use Node.js 22+ and npm:
+For npm personal skills, install the published [@ravengeevee/universal-qa-agent](https://www.npmjs.com/package/@ravengeevee/universal-qa-agent) package using Node.js 22+ and npm:
 
 ```sh
 npm install -g @ravengeevee/universal-qa-agent
@@ -24,7 +24,7 @@ universal-qa-agent install --agent codex
 
 Choose `claude` or `copilot` instead, or repeat setup for another host. npm downloads the package; only the explicit setup command creates personal skill links through the bundled Python 3.10+ installer. Set `UQA_PYTHON` to an absolute environment interpreter if needed. Python dependencies remain a separate step, and the coding agent must use that prepared interpreter too. There is no automatic setup hook or Jira configuration.
 
-Keep the global package installed while using its skills; transient `npx`/`npm exec` setup is rejected. Use a discoverable source checkout for profile storage, or provide an absolute `UQA_PROFILES_DIR` to each agent process / `--profiles-dir` to each helper call. Keep profiles outside npm-managed files. The CLI does not persist these settings into other processes. See [complete npm setup](https://github.com/RavenGeeVee/universal-qa-agent/blob/main/docs/local-development.md#npm-personal-skills) for dependency and Windows commands. Registry availability and scope ownership must be confirmed before these public-package commands can work.
+Keep the global package installed while using its skills; transient `npx`/`npm exec` setup is rejected. Use a discoverable source checkout for profile storage, or provide an absolute `UQA_PROFILES_DIR` to each agent process / `--profiles-dir` to each helper call. Keep profiles outside npm-managed files. The CLI does not persist these settings into other processes. See [complete npm setup](https://github.com/RavenGeeVee/universal-qa-agent/blob/main/docs/local-development.md#npm-personal-skills) for dependency and Windows commands.
 
 For Codex, register the marketplace:
 

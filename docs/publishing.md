@@ -2,7 +2,7 @@
 
 The distributable plugin is `plugins/universal-qa-agent`. Codex and Claude Code install the same two skills, helper, schemas, and empty profile template. Their repository catalogs both use the stable marketplace identifier `universal-qa-local`; that identifier does not mean the repository must be private or local-only.
 
-Version `0.1.6` is the prepared release version. Source preparation, successful validation, npm publication, a GitHub release, and acceptance into a public directory are separate milestones. No registry package or directory listing is implied by the files in this repository.
+Version `0.1.6` is published on [npm](https://www.npmjs.com/package/@ravengeevee/universal-qa-agent). Source preparation, successful validation, npm publication, a GitHub release, and acceptance into a vendor directory are separate milestones. An npm release does not imply an OpenAI or Anthropic directory listing.
 
 ## Release contents and metadata
 
@@ -70,7 +70,7 @@ Once pushed to an accessible repository, the catalogs provide direct GitHub dist
 
 ## Publish the npm package
 
-The prepared package name is `@ravengeevee/universal-qa-agent`. Confirm that the publishing account controls the `ravengeevee` npm scope and that the name/version is available; a matching GitHub username does not establish npm ownership. Use an account that should maintain the package long term. The npm package has no runtime Node dependencies and no automatic installation hook; its launcher requires Node.js 22+ and delegates explicit setup to the bundled Python installer.
+The public package is `@ravengeevee/universal-qa-agent`. For subsequent releases, use an account with publishing access to this npm scope and select a new version; do not try to republish `0.1.6`. Keep long-term ownership independent of temporary organization access. The npm package has no runtime Node dependencies and no automatic installation hook; its launcher requires Node.js 22+ and delegates explicit setup to the bundled Python installer.
 
 Publish from the repository root, where `package.json` defines an explicit public-file allowlist. Do not publish the whole checkout or change the existing marketplace sources simply because npm metadata exists. The npm package must include the shared skills, helper, personal installer, launcher, both plugin manifests, schemas, requirements, empty profile template, license, and icon. It must exclude private profiles/feedback, credentials, tests, developer configuration, `scripts/package_plugin.py`, and the nested `plugins/` release tree.
 
@@ -83,16 +83,16 @@ rtk npm pack
 
 Confirm root-layout resources, metadata/version consistency, CLI executable packaging, exclusions, and install behavior in an approved disposable environment. Run the helper and Node tests proposed above; tarball creation does not establish that runtime setup works. A local/global npm install used for testing can modify command links and personal skill locations, so review that action's exact destination first. Do not run `universal-qa-agent install` against a real home directory as an unattended release check.
 
-Only after package review and explicit authorization for the external publication, authenticate and publish:
+Only after package review and explicit authorization for the external publication, authenticate and publish from an interactive terminal. Run these commands directly so npm can complete browser-based 2FA without a wrapper changing terminal interactivity:
 
 ```sh
-rtk npm login
-rtk npm publish --access public
+npm login --registry=https://registry.npmjs.org/
+npm publish --access public --registry=https://registry.npmjs.org/
 ```
 
 Public scoped packages require the appropriate npm authentication. Follow the current [npm scoped-package publishing guide](https://docs.npmjs.com/creating-and-publishing-scoped-public-packages/). An npm release is separate from the OpenAI and Anthropic directory submissions below.
 
-Once publication is confirmed, the user installation is:
+The public user installation is:
 
 ```sh
 npm install -g @ravengeevee/universal-qa-agent

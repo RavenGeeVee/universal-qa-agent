@@ -23,14 +23,14 @@ Install once per machine and use the workflows across your automation repositori
 
 ## npm installation
 
-The prepared npm package name is `@ravengeevee/universal-qa-agent`; registry availability and ownership must be confirmed before publication. After it is published, install it globally with Node.js 22 or newer and npm, then select one agent:
+Install the published [npm package](https://www.npmjs.com/package/@ravengeevee/universal-qa-agent) globally with Node.js 22 or newer and npm, then select one agent:
 
 ```sh
 npm install -g @ravengeevee/universal-qa-agent
 universal-qa-agent install --agent codex
 ```
 
-Before registry publication, an approved local `npm pack` produces a tarball you can install with `npm install -g ./ravengeevee-universal-qa-agent-0.1.6.tgz`, then use the same explicit setup command. Global installation changes command links; setup changes the selected host's skill links. Use an approved environment for installation testing. See the [local tarball route](docs/local-development.md#npm-personal-skills).
+For a locally built release, an approved `npm pack` produces a tarball you can install with `npm install -g ./ravengeevee-universal-qa-agent-0.1.6.tgz`, then use the same explicit setup command. Global installation changes command links; setup changes the selected host's skill links. Use an approved environment for installation testing. See the [local tarball route](docs/local-development.md#npm-personal-skills).
 
 Use `--agent claude` or `--agent copilot` instead, or repeat the setup command for another host. This creates personal skill links through the same Python installer used by a source checkout. npm installation alone does not configure an agent; there is no automatic `postinstall` setup. The CLI requires Python 3.10+ and accepts an absolute interpreter path through `UQA_PYTHON`.
 
@@ -264,7 +264,7 @@ python3 -m pip install -r requirements-core.txt
 
 Run the install command again if the checkout location changes. The installer refuses unrelated occupied skill paths and supports Windows junctions when symbolic links are unavailable.
 
-For npm personal skills, after the desired version is published, update the global package and rerun setup for each selected host:
+For npm personal skills, update the global package and rerun setup for each selected host:
 
 ```sh
 npm install -g @ravengeevee/universal-qa-agent@latest
