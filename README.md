@@ -17,14 +17,32 @@ Each coding agent supplies its own model and tools. The local Python helper hand
 | GitHub Copilot CLI plugin | `copilot plugin install universal-qa-agent@universal-qa-local` after marketplace registration | Copilot CLI sessions where the plugin is enabled |
 | Claude Code standalone skills | `python3 scripts/install_agent_skills.py --agent claude` | Personal skills under `~/.claude/skills` |
 | GitHub Copilot personal skills | `python3 scripts/install_agent_skills.py --agent copilot` | Local Copilot clients supporting personal skills under `~/.copilot/skills` |
+| npm personal skills | Install the npm package globally, then run `universal-qa-agent install --agent <agent>` | Personal skills for the selected Codex, Claude Code, or Copilot host |
 
-Install once per machine and use the workflows across your automation repositories. Choose one installation method per host to avoid duplicate skills. All three native plugin installations use the same release at `plugins/universal-qa-agent`; host manifests provide compatibility while root `skills/` supplies the shared workflows. Personal skill links require keeping this checkout at a stable location. Profile discovery uses a local source checkout even for plugin installations, unless you select a store explicitly. Local installation does not provision cloud agent environments or enable plugins in every Copilot client.
+Install once per machine and use the workflows across your automation repositories. Choose one installation method per host to avoid duplicate skills. All three native plugin installations use the same release at `plugins/universal-qa-agent`; host manifests provide compatibility while root `skills/` supplies the shared workflows. Personal links require keeping their source checkout or global npm package available. Profile discovery uses a local source checkout even for installed packages, unless you select a store explicitly. Local installation does not provision cloud agent environments or enable plugins in every Copilot client.
+
+## npm installation
+
+The prepared npm package name is `@ravengeevee/universal-qa-agent`; registry availability and ownership must be confirmed before publication. After it is published, install it globally with Node.js 22 or newer and npm, then select one agent:
+
+```sh
+npm install -g @ravengeevee/universal-qa-agent
+universal-qa-agent install --agent codex
+```
+
+Before registry publication, an approved local `npm pack` produces a tarball you can install with `npm install -g ./ravengeevee-universal-qa-agent-0.1.6.tgz`, then use the same explicit setup command. Global installation changes command links; setup changes the selected host's skill links. Use an approved environment for installation testing. See the [local tarball route](docs/local-development.md#npm-personal-skills).
+
+Use `--agent claude` or `--agent copilot` instead, or repeat the setup command for another host. This creates personal skill links through the same Python installer used by a source checkout. npm installation alone does not configure an agent; there is no automatic `postinstall` setup. The CLI requires Python 3.10+ and accepts an absolute interpreter path through `UQA_PYTHON`.
+
+Install PyYAML and jsonschema separately in a dedicated environment, and make that interpreter available to the agent. Keep an existing source checkout for profile discovery, or set an absolute `UQA_PROFILES_DIR` in each agent process when using npm without a checkout. Profiles must stay outside the npm package and caches. The CLI does not persist environment variables into other processes. See [npm setup and Python commands](docs/local-development.md#npm-personal-skills).
+
+Use the persistent global install rather than `npx` or `npm exec`; transient-cache skill installation is rejected. In a fresh target-repository session, invoke the personal skills as `$qa-onboard-repo` in Codex, `/qa-onboard-repo` in Claude Code, or by name in Copilot. After profile approval, use `jira-test-generator` the same way. Choose either personal skills or a native plugin per host.
 
 ## Prerequisites and Python setup
 
 Install Git, Python **3.10 or newer**, and the coding agent you want to use. Your agent needs access to the target repository, the profile store, and the Python helper. For ticket retrieval, connect Jira through the agent's supported integration; otherwise provide the issue description and acceptance criteria.
 
-Clone the project into a stable directory:
+For source-checkout installation or default profile discovery, clone the project into a stable directory. npm users selecting an explicit profile store can use the bundled requirements as described in the [npm guide](docs/local-development.md#npm-personal-skills) instead of cloning:
 
 ```sh
 git clone https://github.com/RavenGeeVee/universal-qa-agent.git
@@ -246,6 +264,15 @@ python3 -m pip install -r requirements-core.txt
 
 Run the install command again if the checkout location changes. The installer refuses unrelated occupied skill paths and supports Windows junctions when symbolic links are unavailable.
 
+For npm personal skills, after the desired version is published, update the global package and rerun setup for each selected host:
+
+```sh
+npm install -g @ravengeevee/universal-qa-agent@latest
+universal-qa-agent install --agent codex
+```
+
+Restart the agent afterward. Updates do not install Python dependencies or move private profiles; preserve the source checkout or explicit profile store.
+
 ## Project structure
 
 | Location | Purpose |
@@ -253,6 +280,7 @@ Run the install command again if the checkout location changes. The installer re
 | `skills/` | Shared onboarding and Jira automation workflows |
 | `scripts/qa_agent.py` | Identity-scoped profiles, local schema/cross-artifact validation, and content-bound approval |
 | `scripts/install_agent_skills.py` | Personal skill installation for each supported agent |
+| `package.json` and `bin/universal-qa-agent.cjs` | npm package metadata and explicit personal-skill setup command |
 | `schemas/` | Profile, requirement analysis, test case, plan, knowledge proposal, and validation result contracts |
 | `repo-profiles/template/` | Empty repository profile template |
 | `plugins/universal-qa-agent/` | Shared release package for Codex, Claude Code, and Copilot CLI |

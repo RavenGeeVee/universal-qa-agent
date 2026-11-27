@@ -2,7 +2,7 @@
 
 The distributable plugin is `plugins/universal-qa-agent`. Codex and Claude Code install the same two skills, helper, schemas, and empty profile template. Their repository catalogs both use the stable marketplace identifier `universal-qa-local`; that identifier does not mean the repository must be private or local-only.
 
-Version `0.1.5` is the prepared release version. Source preparation, successful validation, a GitHub release, and acceptance into a public directory are separate milestones. No directory listing is implied by the files in this repository.
+Version `0.1.6` is the prepared release version. Source preparation, successful validation, npm publication, a GitHub release, and acceptance into a public directory are separate milestones. No registry package or directory listing is implied by the files in this repository.
 
 ## Release contents and metadata
 
@@ -12,6 +12,7 @@ Before distribution, review these canonical sources and refresh their packaged c
 | --- | --- |
 | `plugin.json` | Portable identity, publisher links, and OpenAI presentation metadata |
 | `.claude-plugin/plugin.json` | Claude Code identity and publisher metadata |
+| `package.json`, `bin/universal-qa-agent.cjs`, `scripts/install_agent_skills.py` | npm metadata and explicit personal-skill setup command |
 | `docs/plugin-readme.md` | Standalone `README.md` inside the plugin package |
 | `LICENSE` | MIT license included with the distributed plugin |
 | `assets/` | Bundled display artwork |
@@ -20,7 +21,7 @@ Before distribution, review these canonical sources and refresh their packaged c
 | `.agents/plugins/marketplace.json` | Codex catalog pointing to the release folder |
 | `.claude-plugin/marketplace.json` | Claude Code catalog pointing to the same release folder |
 
-Keep the plugin name and marketplace identifier stable. Use the same version in both source manifests and both packaged manifests. Increment it for each published update. Review the publisher identity, repository and support links, descriptions, artwork, and [data-handling notice](privacy.md). Public URLs must resolve after the changes are pushed. The project uses the MIT license; include `LICENSE` in the plugin folder and ZIP. Anthropic's [pre-submission checklist](https://claude.com/docs/plugins/pre-submission-checklist) checks the packaged README and license as well as the plugin layout.
+Keep the plugin name and marketplace identifier stable. Use the same version in `package.json`, both source plugin manifests, and their packaged copies. Increment it for each published update. Review the publisher identity, repository and support links, descriptions, artwork, and [data-handling notice](privacy.md). Public URLs must resolve after the changes are pushed. The project uses the MIT license; include `LICENSE` in the plugin folder, ZIP, and npm package. Anthropic's [pre-submission checklist](https://claude.com/docs/plugins/pre-submission-checklist) checks the packaged README and license as well as the plugin layout.
 
 Profiles, approval records, saved feedback, credentials, conversations, target repositories, developer configuration, and generated verification results do not belong in the release. Preserve the source checkout's private `repo-profiles` data when preparing a release.
 
@@ -34,12 +35,13 @@ After approval for this exact packaging command, run it from the source checkout
 rtk python3 scripts/package_plugin.py --archive
 ```
 
-It creates the release folder and `dist/universal-qa-agent-0.1.5.zip`. The ZIP opens directly into the plugin files: `plugin.json`, `.claude-plugin/`, `skills/`, and the remaining public resources, without a wrapper directory. `dist/` is ignored by Git; the clean release folder is committed.
+It creates the release folder and `dist/universal-qa-agent-0.1.6.zip`. The ZIP opens directly into the plugin files: `plugin.json`, `.claude-plugin/`, `skills/`, and the remaining public resources, without a wrapper directory. `dist/` is ignored by Git; the clean release folder is committed.
 
 This repository requires approval for every exact verification command. The following are proposed release checks, not a record that they have run:
 
 ```sh
 rtk python3 -m unittest discover -s tests -v
+rtk node --test tests/test_npm_cli.cjs
 rtk claude plugin validate --strict ./plugins/universal-qa-agent
 rtk claude plugin validate .
 ```
@@ -61,10 +63,53 @@ After the checks pass and the release diff is approved:
 
 1. Commit the public source changes, both catalogs, and refreshed `plugins/universal-qa-agent` folder. Include the required `Co-authored-by: Codex <noreply@openai.com>` trailer for a Codex-created commit.
 2. Push the reviewed commit to the intended branch with explicit authorization.
-3. Optionally tag that commit as `v0.1.5` and attach the generated ZIP to a GitHub release. Confirm the tag and release destination before publishing.
+3. Optionally tag that commit as `v0.1.6` and attach the generated ZIP to a GitHub release. Confirm the tag and release destination before publishing.
 4. From a clean host setup, install from `RavenGeeVee/universal-qa-agent` using the [documented commands](../README.md#choose-your-installation). Check that it fetches the committed release rather than a development copy.
 
 Once pushed to an accessible repository, the catalogs provide direct GitHub distribution. That does not automatically put the plugin in either vendor's public directory.
+
+## Publish the npm package
+
+The prepared package name is `@ravengeevee/universal-qa-agent`. Confirm that the publishing account controls the `ravengeevee` npm scope and that the name/version is available; a matching GitHub username does not establish npm ownership. Use an account that should maintain the package long term. The npm package has no runtime Node dependencies and no automatic installation hook; its launcher requires Node.js 22+ and delegates explicit setup to the bundled Python installer.
+
+Publish from the repository root, where `package.json` defines an explicit public-file allowlist. Do not publish the whole checkout or change the existing marketplace sources simply because npm metadata exists. The npm package must include the shared skills, helper, personal installer, launcher, both plugin manifests, schemas, requirements, empty profile template, license, and icon. It must exclude private profiles/feedback, credentials, tests, developer configuration, `scripts/package_plugin.py`, and the nested `plugins/` release tree.
+
+After approval for each exact verification command, inspect the planned contents, build a tarball, and inspect the actual archive before publishing:
+
+```sh
+rtk npm pack --dry-run
+rtk npm pack
+```
+
+Confirm root-layout resources, metadata/version consistency, CLI executable packaging, exclusions, and install behavior in an approved disposable environment. Run the helper and Node tests proposed above; tarball creation does not establish that runtime setup works. A local/global npm install used for testing can modify command links and personal skill locations, so review that action's exact destination first. Do not run `universal-qa-agent install` against a real home directory as an unattended release check.
+
+Only after package review and explicit authorization for the external publication, authenticate and publish:
+
+```sh
+rtk npm login
+rtk npm publish --access public
+```
+
+Public scoped packages require the appropriate npm authentication. Follow the current [npm scoped-package publishing guide](https://docs.npmjs.com/creating-and-publishing-scoped-public-packages/). An npm release is separate from the OpenAI and Anthropic directory submissions below.
+
+Once publication is confirmed, the user installation is:
+
+```sh
+npm install -g @ravengeevee/universal-qa-agent
+universal-qa-agent install --agent codex
+```
+
+Users can select `claude` or `copilot` instead. These are personal skill links, not native marketplace activation. They still need Python 3.10+, PyYAML/jsonschema, and either a discoverable source checkout or an absolute profile-store override. See the [npm setup guide](local-development.md#npm-personal-skills). Do not recommend transient `npx` or `npm exec` setup; the launcher rejects it to avoid dangling links into an execution cache.
+
+For future releases, increment the npm/plugin versions together, repeat approved artifact checks, and publish a new version. Keep profiles outside npm-managed files. Existing GitHub catalogs continue pointing at `plugins/universal-qa-agent`; changing them to an npm source is an optional later migration after registry availability and host installation have been confirmed.
+
+## GitHub Pages website
+
+The static landing page lives at `docs/index.html`, with `docs/site.css`, `docs/site.js`, and `docs/site-assets/`. It needs no package installation or frontend build. The walkthrough uses synthetic examples and is an illustration, not a live Jira integration or a recorded execution. The website is excluded from the npm runtime package.
+
+To publish at `https://ravengeevee.github.io/universal-qa-agent/`, push the reviewed website files to the repository's default branch. With an account that administers the repository, open **Settings > Pages**, select **Deploy from a branch**, and choose **main /docs**, then save. Keep `docs/.nojekyll` with the site so the static files can be served directly. Wait for the Pages deployment and inspect the resulting URL before calling the site live. Publishing the page does not publish the npm package or submit either vendor directory listing.
+
+Keep the npm tab's publication status and commands aligned with actual registry availability. Update examples with public or synthetic data only. Preserve relative asset URLs so the page works under the repository URL prefix. Do not add private profiles, ticket exports, or credentials to the website.
 
 ## Submit for the OpenAI directory
 

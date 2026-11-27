@@ -36,6 +36,7 @@ DISCOVERY_EXCLUDES = {
 def _is_source_checkout(path):
     return (
         (path / "scripts/install_agent_skills.py").is_file()
+        and (path / "scripts/package_plugin.py").is_file()
         and (path / "repo-profiles/template/profile.yaml").is_file()
     )
 

@@ -1,0 +1,37 @@
+{
+  "name": "@ravengeevee/universal-qa-agent",
+  "version": "0.1.6",
+  "description": "Repository onboarding and Jira test generation skills for coding agents.",
+  "license": "MIT",
+  "author": "RavenGeeVee",
+  "homepage": "https://github.com/RavenGeeVee/universal-qa-agent",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RavenGeeVee/universal-qa-agent.git"
+  },
+  "bugs": "https://github.com/RavenGeeVee/universal-qa-agent/issues",
+  "keywords": ["qa", "testing", "jira", "agent-skills", "codex", "claude-code", "copilot"],
+  "engines": { "node": ">=22" },
+  "bin": { "universal-qa-agent": "bin/universal-qa-agent.cjs" },
+  "files": [
+    "bin/universal-qa-agent.cjs",
+    "plugin.json",
+    ".claude-plugin/plugin.json",
+    "skills/**/*.md",
+    "skills/**/*.csv",
+    "schemas/*.schema.json",
+    "scripts/qa_agent.py",
+    "scripts/install_agent_skills.py",
+    "repo-profiles/template/**/*.md",
+    "repo-profiles/template/**/*.yaml",
+    "requirements-core.txt",
+    "assets/icon.svg"
+  ],
+  "scripts": {
+    "test": "node --test tests/test_npm_cli.cjs"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

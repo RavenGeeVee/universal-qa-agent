@@ -43,7 +43,10 @@ def approved_profile(repo, store):
 
 class ProfileStorageDiscoveryTests(unittest.TestCase):
     def create_checkout(self, root):
-        for name in ("scripts/install_agent_skills.py", "repo-profiles/template/profile.yaml"):
+        for name in (
+            "scripts/install_agent_skills.py", "scripts/package_plugin.py",
+            "repo-profiles/template/profile.yaml",
+        ):
             path = root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("source marker", encoding="utf-8")
@@ -83,6 +86,45 @@ class ProfileStorageDiscoveryTests(unittest.TestCase):
             checkout = self.create_checkout(home / "Documents/universal-qa-agent")
             with self.context(home, package.parents[1]):
                 self.assertEqual(checkout / "repo-profiles", qa_agent.profiles_root())
+
+    def test_npm_installation_and_its_skill_links_are_not_source_checkouts(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            home = Path(temporary).resolve()
+            runtime = home / ".npm-global/lib/node_modules/@scope/universal-qa-agent"
+            for name in ("scripts/install_agent_skills.py", "repo-profiles/template/profile.yaml"):
+                path = runtime / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("installed resource", encoding="utf-8")
+            skill = runtime / "skills/qa-onboard-repo"
+            skill.mkdir(parents=True)
+            link = home / ".agents/skills/qa-onboard-repo"
+            link.parent.mkdir(parents=True)
+            link.symlink_to(skill, target_is_directory=True)
+            checkout = self.create_checkout(home / "Documents/universal-qa-agent")
+            before = set(home.rglob("*"))
+
+            with self.context(home, runtime):
+                self.assertFalse(qa_agent._is_source_checkout(runtime))
+                self.assertEqual(checkout / "repo-profiles", qa_agent.profiles_root())
+
+            self.assertEqual(before, set(home.rglob("*")))
+
+    def test_npm_installation_without_checkout_requires_explicit_profile_store(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            home = Path(temporary).resolve()
+            runtime = home / "node_modules/universal-qa-agent"
+            for name in ("scripts/install_agent_skills.py", "repo-profiles/template/profile.yaml"):
+                path = runtime / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("installed resource", encoding="utf-8")
+            store = home / "private-profiles"
+
+            with self.context(home, runtime):
+                with self.assertRaisesRegex(FileNotFoundError, "UQA_PROFILES_DIR"):
+                    qa_agent.profiles_root()
+                self.assertEqual(store, qa_agent.profiles_root(store))
+
+            self.assertFalse(store.exists())
 
     def test_multiple_checkouts_require_explicit_storage_selection(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -460,6 +502,8 @@ class AgentInstallerTests(unittest.TestCase):
 class PluginPackageTests(unittest.TestCase):
     def create_source(self, root):
         files = (
+            "package.json",
+            "bin/universal-qa-agent.cjs",
             "plugin.json",
             ".claude-plugin/plugin.json",
             "assets/icon.svg",
@@ -472,6 +516,7 @@ class PluginPackageTests(unittest.TestCase):
             "schemas/requirement-analysis.schema.json",
             "schemas/test-case.schema.json",
             "scripts/qa_agent.py",
+            "scripts/install_agent_skills.py",
             "requirements-core.txt",
             "repo-profiles/template/profile.yaml",
             "repo-profiles/template/conventions.md",
@@ -479,6 +524,7 @@ class PluginPackageTests(unittest.TestCase):
         )
         contents = {filename: filename for filename in files}
         contents["plugin.json"] = json.dumps({"name": "universal-qa-agent", "version": "0.1.5"})
+        contents["package.json"] = json.dumps({"name": "@scope/universal-qa-agent", "version": "0.1.5"})
         for filename, content in contents.items():
             path = root / filename
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -503,6 +549,33 @@ class PluginPackageTests(unittest.TestCase):
                 self.assertEqual(portable[field], claude[field])
         self.assertEqual("RavenGeeVee", claude["author"]["name"])
         self.assertEqual("MIT", portable["license"])
+
+    def test_npm_package_shares_the_plugin_version_and_installs_an_explicit_cli(self):
+        root = SCRIPT.parents[1]
+        npm = json.loads((root / "package.json").read_text(encoding="utf-8"))
+        plugin = json.loads((root / "plugin.json").read_text(encoding="utf-8"))
+        self.assertTrue(npm["name"].endswith("universal-qa-agent"))
+        self.assertEqual(plugin["version"], npm["version"])
+        self.assertEqual(plugin["license"], npm["license"])
+        self.assertEqual(">=22", npm["engines"]["node"])
+        self.assertEqual(
+            "bin/universal-qa-agent.cjs",
+            npm["bin"]["universal-qa-agent"].removeprefix("./"),
+        )
+        self.assertFalse(npm.get("dependencies", {}))
+        self.assertFalse(npm.get("devDependencies", {}))
+        self.assertEqual({"test"}, set(npm.get("scripts", {})))
+
+    def test_npm_files_allow_only_public_runtime_resources(self):
+        root = SCRIPT.parents[1]
+        npm = json.loads((root / "package.json").read_text(encoding="utf-8"))
+        self.assertEqual({
+            "bin/universal-qa-agent.cjs", "plugin.json", ".claude-plugin/plugin.json",
+            "skills/**/*.md", "skills/**/*.csv", "schemas/*.schema.json",
+            "scripts/qa_agent.py", "scripts/install_agent_skills.py",
+            "repo-profiles/template/**/*.md", "repo-profiles/template/**/*.yaml",
+            "requirements-core.txt", "assets/icon.svg",
+        }, {name.removeprefix("./").rstrip("/") for name in npm["files"]})
 
     def test_public_listing_declares_local_execution_and_bundled_icons(self):
         root = SCRIPT.parents[1]
@@ -592,7 +665,7 @@ class PluginPackageTests(unittest.TestCase):
             excluded = (
                 "repo-profiles/PrivateProject/secret-draft.md",
                 "repo-profiles/PrivateProject/feedback/private-feedback.md",
-                "scripts/install_agent_skills.py",
+                "scripts/package_plugin.py",
                 ".claude-plugin/marketplace.json",
                 "skills/qa-onboard-repo/__pycache__/helper.pyc",
                 "skills/jira-test-generator/helper.pyc",

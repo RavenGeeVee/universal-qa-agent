@@ -12,6 +12,7 @@ import zipfile
 PACKAGE_FILES = (
     "plugin.json", ".claude-plugin/plugin.json", "scripts/qa_agent.py", "requirements-core.txt",
     "LICENSE", "assets/icon.svg",
+    "package.json", "bin/universal-qa-agent.cjs", "scripts/install_agent_skills.py",
 )
 PACKAGE_FILE_MAPPINGS = {"docs/plugin-readme.md": "README.md"}
 PACKAGE_DIRECTORIES = ("skills", "schemas", "repo-profiles/template")

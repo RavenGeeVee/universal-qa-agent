@@ -15,6 +15,17 @@ For profile storage, keep a source checkout of [the repository](https://github.c
 
 ## Install
 
+For npm personal skills, the prepared package name is `@ravengeevee/universal-qa-agent`. After registry publication, use Node.js 22+ and npm:
+
+```sh
+npm install -g @ravengeevee/universal-qa-agent
+universal-qa-agent install --agent codex
+```
+
+Choose `claude` or `copilot` instead, or repeat setup for another host. npm downloads the package; only the explicit setup command creates personal skill links through the bundled Python 3.10+ installer. Set `UQA_PYTHON` to an absolute environment interpreter if needed. Python dependencies remain a separate step, and the coding agent must use that prepared interpreter too. There is no automatic setup hook or Jira configuration.
+
+Keep the global package installed while using its skills; transient `npx`/`npm exec` setup is rejected. Use a discoverable source checkout for profile storage, or provide an absolute `UQA_PROFILES_DIR` to each agent process / `--profiles-dir` to each helper call. Keep profiles outside npm-managed files. The CLI does not persist these settings into other processes. See [complete npm setup](https://github.com/RavenGeeVee/universal-qa-agent/blob/main/docs/local-development.md#npm-personal-skills) for dependency and Windows commands. Registry availability and scope ownership must be confirmed before these public-package commands can work.
+
 For Codex, register the marketplace:
 
 ```sh
@@ -41,14 +52,14 @@ Start a fresh session in the target repository. Choose one installation method p
 
 ## First use
 
-In Codex, select `qa-onboard-repo` from the plugin's skill picker. In Claude Code, run `/universal-qa-agent:qa-onboard-repo`. In Copilot, request the skill by name. Ask:
+In Codex, select `qa-onboard-repo` from the plugin's skill picker, or use `$qa-onboard-repo` for personal skills. In Claude Code, run `/universal-qa-agent:qa-onboard-repo` for the native plugin or `/qa-onboard-repo` for npm/personal skills. In Copilot, request the skill by name. Ask:
 
 ```text
 Onboard this repository. Show the profile, evidence, reusable patterns,
 and unresolved questions for approval. Do not run builds or tests.
 ```
 
-After approving the profile, select `jira-test-generator` in Codex, run `/universal-qa-agent:jira-test-generator QA-123` in Claude Code, or request it by name in Copilot:
+After approving the profile, select `jira-test-generator` in Codex (or `$jira-test-generator QA-123` for personal skills), run `/universal-qa-agent:jira-test-generator QA-123` in Claude Code (or `/jira-test-generator QA-123` for npm/personal skills), or request it by name in Copilot:
 
 ```text
 Analyze QA-123 using the approved repository profile. Show requirements,

@@ -5,11 +5,12 @@ Universal QA Agent provides the same two workflows through native plugins for Co
 ## Prerequisites
 
 - Git and Python 3.10 or newer.
+- Node.js 22 or newer and npm when using the npm installation.
 - An installed, signed-in coding agent supporting the chosen native plugin or local Agent Skills installation.
 - Read access to the target repository and write access to the local profile store. Implementation additionally needs target-file write access.
 - A connected Jira integration in the active session, or the issue key, description, and acceptance criteria supplied in the request.
 
-Clone into a stable location:
+For source installation or default profile-store discovery, clone into a stable location. The [npm route](#npm-personal-skills) can run without a checkout when an explicit profile store is supplied.
 
 ```sh
 git clone https://github.com/RavenGeeVee/universal-qa-agent.git
@@ -44,6 +45,58 @@ Replace `/absolute/home` with your actual home directory. Activating an environm
 ```
 
 The shared plugin package includes `requirements-core.txt` and its helper; a Python environment with those dependencies must still be available to the local agent runtime. Plugin installation does not install Python packages, configure Jira connections, or change host permissions.
+
+## npm personal skills
+
+The prepared package is `@ravengeevee/universal-qa-agent` at version `0.1.6`. Registry availability and scope ownership are publication prerequisites; the following registry commands apply after publication.
+
+```sh
+npm install -g @ravengeevee/universal-qa-agent
+universal-qa-agent install --agent codex
+```
+
+Select `claude` or `copilot` instead of `codex`, or repeat the setup for each host. Node.js 22+ runs the dependency-free launcher, which invokes the bundled Python personal-skill installer. Python 3.10+ is required. npm downloading the package does not change agent configuration; only the explicit `install --agent` command creates the selected host's skill symlinks or Windows junctions. Native marketplace plugins remain a separate alternative; do not enable both methods for the same host.
+
+To try a prepared release before registry publication, first obtain approval for `npm pack` and inspect the produced tarball as described in the [publishing guide](publishing.md#publish-the-npm-package). From the directory containing that reviewed tarball, install it locally into the global npm location:
+
+```sh
+npm install -g ./ravengeevee-universal-qa-agent-0.1.6.tgz
+universal-qa-agent install --agent codex
+```
+
+Review these actions separately before running them: global npm installation changes the command links, while the setup command changes personal skill links for the selected host. Use an approved test environment and inspect existing destinations first. The local route has the same Python and profile-store requirements as registry installation, and does not publish anything to npm.
+
+Use a persistent global installation. `npx` and `npm exec` setup are rejected because links into a disposable execution cache can break. Keep the global package installed for as long as its personal skills are in use. Removing it leaves links that must be reviewed and removed explicitly; it does not delete private profiles.
+
+On macOS/Linux, prepare the helper dependencies from the installed package:
+
+```sh
+python3 -m venv ~/.venvs/universal-qa-agent
+source ~/.venvs/universal-qa-agent/bin/activate
+python3 -m pip install -r "$(npm root -g)/@ravengeevee/universal-qa-agent/requirements-core.txt"
+export UQA_PYTHON="$HOME/.venvs/universal-qa-agent/bin/python"
+```
+
+On Windows PowerShell:
+
+```powershell
+py -3 -m venv "$HOME\.venvs\universal-qa-agent"
+$npmRoot = npm root -g
+& "$HOME\.venvs\universal-qa-agent\Scripts\python.exe" -m pip install -r "$npmRoot\@ravengeevee\universal-qa-agent\requirements-core.txt"
+$env:UQA_PYTHON = "$HOME\.venvs\universal-qa-agent\Scripts\python.exe"
+```
+
+`UQA_PYTHON` selects the installer's interpreter; also tell the coding agent to use that full interpreter path for helper commands. The CLI neither installs Python dependencies nor persists environment settings into an existing editor or desktop agent.
+
+Profiles still resolve to an existing discoverable source checkout. npm packages are not source checkouts and are never the default profile store. When no checkout is available, select a private absolute store before launching the host, for example:
+
+```sh
+export UQA_PROFILES_DIR="$HOME/qa-agent-profiles"
+```
+
+In PowerShell, use `$env:UQA_PROFILES_DIR = "$HOME\qa-agent-profiles"`. Alternatively, tell the agent to pass the same absolute `--profiles-dir` before every helper subcommand. Use an existing profile store when continuing work; setup does not migrate profiles or create a new default store. Custom stores need their own privacy controls and sharing exclusions. See [shared profiles](#shared-profiles-across-agents).
+
+Start a fresh target-repository session and invoke the personal skill names: `$qa-onboard-repo` in Codex, `/qa-onboard-repo` in Claude Code, or `qa-onboard-repo` by name in Copilot. Use `jira-test-generator` after the profile has been reviewed and approved.
 
 ## Windows installation
 
@@ -151,7 +204,7 @@ The helper resolves the store in this order:
 4. A source checkout resolved from personal skill links under `~/.agents/skills`, `~/.claude/skills`, or `~/.copilot/skills`.
 5. A recursive search within the user's home directory for a source folder named `universal-qa-agent`.
 
-A source candidate must contain `scripts/install_agent_skills.py` and `repo-profiles/template/profile.yaml`. These markers distinguish the editable checkout from an installed plugin or packaged release. The home search does not follow directory symlinks and skips hidden/cache/dependency directories, `Library`, `AppData`, `plugins`, and `repo-profiles`. A checkout outside this search can still be found through its personal skill link; otherwise select its profile directory explicitly.
+A source candidate must contain `scripts/install_agent_skills.py`, `scripts/package_plugin.py`, and `repo-profiles/template/profile.yaml`. These markers distinguish the editable checkout from an installed plugin or npm package, which does not ship the packager. The home search does not follow directory symlinks and skips hidden/cache/dependency directories, `Library`, `AppData`, `plugins`, and `repo-profiles`. A checkout outside this search can still be found through its personal skill link; otherwise select its profile directory explicitly.
 
 If discovery has no match, the helper asks for a source checkout or an explicit store. If it finds multiple candidates at a discovery step, it requires an override instead of guessing. Discovery does not create directories, move profiles, or write into plugin caches. Treat installed plugin files as read-only; onboarding writes to the resolved profile store.
 
@@ -224,6 +277,15 @@ python3 -m pip install -r requirements-core.txt
 
 The links continue to use the same source path. If you move the checkout, inspect the existing link destinations and reinstall from the new location; do not overwrite unrelated skills. Profiles stay in the selected source checkout's `repo-profiles` directory or explicit store, outside the release package. Preserve that directory when moving or replacing a checkout.
 
+For npm personal skills, update the published global package, rerun setup for each selected host, and start fresh agent sessions:
+
+```sh
+npm install -g @ravengeevee/universal-qa-agent@latest
+universal-qa-agent install --agent codex
+```
+
+Use the matching agent selection for Claude Code or Copilot. Preserve the existing source checkout or absolute profile store. Reinstall the Python requirements in the chosen environment if dependencies change; npm does not do that automatically.
+
 ## Troubleshooting
 
 | Symptom | Action |
@@ -236,12 +298,17 @@ The links continue to use the same source path. If you move the checkout, inspec
 | Source checkout is missing or ambiguous | Keep one discoverable source checkout, or select the intended `repo-profiles` directory with `UQA_PROFILES_DIR` or `--profiles-dir`. Installed plugin caches are not source candidates. |
 | Profile is missing or cannot be loaded | Onboard the exact repository identity/scope and review the reported validation or approval mismatch before proceeding. |
 | Jira cannot be retrieved | Connect an available Jira integration or supply the issue description and acceptance criteria. |
+| npm package is not found or access is denied | Confirm the package has been published, the configured registry is correct, and the requested scope is accessible. A prepared local package is not automatically available on npm. |
+| npm CLI cannot start Python | Install Python 3.10+ or set `UQA_PYTHON` to the absolute executable path of a prepared environment. |
+| npm setup rejects a transient execution cache | Install globally with npm, then invoke `universal-qa-agent` directly instead of through `npx` or `npm exec`. |
 
 ## Release maintenance
 
-Root `skills/`, `schemas/`, `scripts/qa_agent.py`, `requirements-core.txt`, `repo-profiles/template/`, `assets/`, `plugin.json`, `.claude-plugin/plugin.json`, `LICENSE`, and `docs/plugin-readme.md` are the canonical package sources. The package uses `docs/plugin-readme.md` as its standalone `README.md` and includes the MIT license. Version `0.1.5` uses the same clean release at `plugins/universal-qa-agent` for all three hosts. Commit it with the Codex catalog at `.agents/plugins/marketplace.json` and the Claude Code/Copilot CLI catalog at `.claude-plugin/marketplace.json`. Marketplace catalogs stay at the repository root; the packaged Claude manifest provides the plugin's metadata inside the release.
+Root `skills/`, `schemas/`, `scripts/qa_agent.py`, `scripts/install_agent_skills.py`, `bin/universal-qa-agent.cjs`, `package.json`, `requirements-core.txt`, `repo-profiles/template/`, `assets/`, `plugin.json`, `.claude-plugin/plugin.json`, `LICENSE`, and `docs/plugin-readme.md` are the canonical package sources. The plugin package uses `docs/plugin-readme.md` as its standalone `README.md` and includes the MIT license. Version `0.1.6` uses the same clean release at `plugins/universal-qa-agent` for all three hosts. Commit it with the Codex catalog at `.agents/plugins/marketplace.json` and the Claude Code/Copilot CLI catalog at `.claude-plugin/marketplace.json`. Marketplace catalogs stay at the repository root; the packaged Claude manifest provides the plugin's metadata inside the release.
 
 Refresh the release with `python3 scripts/package_plugin.py`, or add `--archive` to also create the versioned submission ZIP under `dist/`, after obtaining approval for that exact packaging command. The packager includes only public resources and refuses to overwrite an existing package or archive. Preserve the previous release directory outside the checkout before rebuilding, then commit the refreshed release alongside the source changes. Personal links use the root sources; native marketplace installations use the packaged copy. Do not duplicate workflows into host-specific directories. See [publishing](publishing.md) for release checks and the separate public directory submission routes.
+
+The npm package is published from the repository root using the `package.json` public-file allowlist. Keep its version equal to both plugin manifests. Inspect the actual npm tarball before publishing; private profiles, source-only packaging code, tests, and nested releases must not ship. npm registry publication and switching marketplace sources to npm are separate actions. The existing catalogs continue to use their GitHub release folder until a published registry package is explicitly adopted.
 
 ## Verification policy
 
