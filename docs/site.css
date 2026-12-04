@@ -7,3 +7,5 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 
 .skill-card-review{grid-column:1/-1}
+
+.source-upgrade{margin-top:22px;font-size:12px;color:var(--muted)}.source-upgrade summary{cursor:pointer;font-weight:650;color:var(--ink)}.source-upgrade p{margin-block:14px}
