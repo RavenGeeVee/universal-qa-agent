@@ -1,6 +1,6 @@
 # Installation and operation guide
 
-Universal QA Agent provides the same two workflows through native plugins for Codex, Claude Code, and GitHub Copilot CLI, or personal skills for supported local clients. Install on the machine where the coding agent runs, then open any target automation repository in that agent. The [README](../README.md) gives per-agent commands and first-use prompts; this guide covers environment setup and operation.
+Universal QA Agent provides the same three workflows through native plugins for Codex, Claude Code, and GitHub Copilot CLI, or personal skills for supported local clients. Install on the machine where the coding agent runs, then open any target automation repository in that agent. The [README](../README.md) gives per-agent commands and first-use prompts; this guide covers environment setup and operation.
 
 ## Prerequisites
 
@@ -48,7 +48,7 @@ The shared plugin package includes `requirements-core.txt` and its helper; a Pyt
 
 ## npm personal skills
 
-Version `0.1.6` is published as [@ravengeevee/universal-qa-agent](https://www.npmjs.com/package/@ravengeevee/universal-qa-agent). Install it globally, then set up the personal skills for your chosen agent:
+Published npm `0.1.6` includes onboarding and Jira generation; the source checkout also includes PR review. To use the new skill before its npm release, follow [source setup](pr-review.md#availability). Version `0.1.6` is published as [@ravengeevee/universal-qa-agent](https://www.npmjs.com/package/@ravengeevee/universal-qa-agent). Install it globally, then set up the personal skills for your chosen agent:
 
 ```sh
 npm install -g @ravengeevee/universal-qa-agent
@@ -60,7 +60,7 @@ Select `claude` or `copilot` instead of `codex`, or repeat the setup for each ho
 To try a locally built release, first obtain approval for `npm pack` and inspect the produced tarball as described in the [publishing guide](publishing.md#publish-the-npm-package). From the directory containing that reviewed tarball, install it locally into the global npm location:
 
 ```sh
-npm install -g ./ravengeevee-universal-qa-agent-0.1.6.tgz
+npm install -g ./ravengeevee-universal-qa-agent-0.1.7.tgz
 universal-qa-agent install --agent codex
 ```
 
@@ -185,6 +185,7 @@ These commands install personal skills on your local machine. Cloud sessions run
 4. Invoke `jira-test-generator` with an issue key. Supply issue content if Jira retrieval is unavailable.
 5. Review requirements, traceable cases, existing coverage, proposed files, and command scopes. Approve implementation before target edits.
 6. Approve the exact argument vector and working directory before verification runs. Review actual results and unresolved gaps afterward.
+7. After an explicitly authorized push and PR creation, invoke `qa-address-pr-review` with the PR URL and Jira key. Review and approve one complete plan covering fixes, exact verification commands and working directories, commit, push, replies, and resolution of satisfied threads. The skill completes those stages without asking again for the same scope. Failed required checks or unavailable permissions leave dependent stages pending; merging and Jira updates are outside the default round. See [PR review setup and prompts](pr-review.md).
 
 The profile helper performs deterministic checks. The coding agent uses its own model and tools for analysis, planning, and code changes. Profile-store writes, target edits, commands, and Jira access remain subject to the active host's permissions.
 
@@ -304,7 +305,7 @@ Use the matching agent selection for Claude Code or Copilot. Preserve the existi
 
 ## Release maintenance
 
-Root `skills/`, `schemas/`, `scripts/qa_agent.py`, `scripts/install_agent_skills.py`, `bin/universal-qa-agent.cjs`, `package.json`, `requirements-core.txt`, `repo-profiles/template/`, `assets/`, `plugin.json`, `.claude-plugin/plugin.json`, `LICENSE`, and `docs/plugin-readme.md` are the canonical package sources. The plugin package uses `docs/plugin-readme.md` as its standalone `README.md` and includes the MIT license. Version `0.1.6` uses the same clean release at `plugins/universal-qa-agent` for all three hosts. Commit it with the Codex catalog at `.agents/plugins/marketplace.json` and the Claude Code/Copilot CLI catalog at `.claude-plugin/marketplace.json`. Marketplace catalogs stay at the repository root; the packaged Claude manifest provides the plugin's metadata inside the release.
+Root `skills/`, `schemas/`, `scripts/qa_agent.py`, `scripts/install_agent_skills.py`, `bin/universal-qa-agent.cjs`, `package.json`, `requirements-core.txt`, `repo-profiles/template/`, `assets/`, `plugin.json`, `.claude-plugin/plugin.json`, `LICENSE`, and `docs/plugin-readme.md` are the canonical package sources. The plugin package uses `docs/plugin-readme.md` as its standalone `README.md` and includes the MIT license. The native plugin catalogs use the same clean release at `plugins/universal-qa-agent` for all three hosts. Commit it with the Codex catalog at `.agents/plugins/marketplace.json` and the Claude Code/Copilot CLI catalog at `.claude-plugin/marketplace.json`. Marketplace catalogs stay at the repository root; the packaged Claude manifest provides the plugin's metadata inside the release.
 
 Refresh the release with `python3 scripts/package_plugin.py`, or add `--archive` to also create the versioned submission ZIP under `dist/`, after obtaining approval for that exact packaging command. The packager includes only public resources and refuses to overwrite an existing package or archive. Preserve the previous release directory outside the checkout before rebuilding, then commit the refreshed release alongside the source changes. Personal links use the root sources; native marketplace installations use the packaged copy. Do not duplicate workflows into host-specific directories. See [publishing](publishing.md) for release checks and the separate public directory submission routes.
 

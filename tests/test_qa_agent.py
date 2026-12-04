@@ -144,19 +144,20 @@ class ProfileStorageDiscoveryTests(unittest.TestCase):
             self.assertEqual([], list(home.iterdir()))
 
     def test_personal_skill_link_finds_checkout_outside_home(self):
-        with tempfile.TemporaryDirectory() as temporary:
-            root = Path(temporary).resolve()
-            home = root / "home"
-            home.mkdir()
-            checkout = self.create_checkout(root / "external/renamed-toolkit")
-            source = checkout / "skills/qa-onboard-repo"
-            source.mkdir(parents=True)
+        for skill in agent_installer.SKILLS:
             for directory in (".agents/skills", ".claude/skills", ".copilot/skills"):
-                link = home / directory / "qa-onboard-repo"
-                link.parent.mkdir(parents=True)
-                link.symlink_to(source, target_is_directory=True)
-            with self.context(home, home / "plugin"):
-                self.assertEqual(checkout / "repo-profiles", qa_agent.profiles_root())
+                with self.subTest(skill=skill, host=directory), tempfile.TemporaryDirectory() as temporary:
+                    root = Path(temporary).resolve()
+                    home = root / "home"
+                    home.mkdir()
+                    checkout = self.create_checkout(root / "external/renamed-toolkit")
+                    source = checkout / "skills" / skill
+                    source.mkdir(parents=True)
+                    link = home / directory / skill
+                    link.parent.mkdir(parents=True)
+                    link.symlink_to(source, target_is_directory=True)
+                    with self.context(home, home / "plugin"):
+                        self.assertEqual(checkout / "repo-profiles", qa_agent.profiles_root())
 
     def test_home_search_does_not_follow_directory_symlinks(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -392,7 +393,8 @@ class SkillInstallerTests(unittest.TestCase):
             links = agent_installer.install_skill_root(root, skills_root)
             agent_installer.install_skill_root(root, skills_root)
 
-            self.assertEqual(2, len(links))
+            self.assertEqual(len(agent_installer.SKILLS), len(links))
+            self.assertTrue((skills_root / "qa-address-pr-review" / "SKILL.md").is_file())
             for source, destination in links:
                 self.assertEqual(source.resolve(), destination.resolve())
 
@@ -446,7 +448,7 @@ class AgentInstallerTests(unittest.TestCase):
             links = agent_installer.install_skills(root, home)
 
             self.assertEqual({"Claude Code", "GitHub Copilot"}, {host for host, _, _ in links})
-            self.assertEqual(4, len(links))
+            self.assertEqual(2 * len(agent_installer.SKILLS), len(links))
             self.assertFalse((home / ".agents").exists())
             for _, source, destination in links:
                 self.assertEqual(source.resolve(), destination.resolve())
@@ -466,7 +468,8 @@ class AgentInstallerTests(unittest.TestCase):
                 links = agent_installer.install_skills(root, home, agent=agent)
 
                 self.assertEqual({host}, {name for name, _, _ in links})
-                self.assertEqual(2, len(links))
+                self.assertEqual(len(agent_installer.SKILLS), len(links))
+                self.assertTrue((home / directory / "qa-address-pr-review" / "SKILL.md").is_file())
                 for _, source, destination in links:
                     self.assertEqual(home / directory / source.name, destination)
                     self.assertEqual(source.resolve(), destination.resolve())
@@ -511,6 +514,7 @@ class PluginPackageTests(unittest.TestCase):
             "LICENSE",
             "skills/qa-onboard-repo/SKILL.md",
             "skills/jira-test-generator/SKILL.md",
+            "skills/qa-address-pr-review/SKILL.md",
             "schemas/repository-profile.schema.json",
             "schemas/automation-plan.schema.json",
             "schemas/requirement-analysis.schema.json",

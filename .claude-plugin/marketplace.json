@@ -1,6 +1,6 @@
 {
   "name": "universal-qa-local",
-  "description": "Repository onboarding and Jira test generation with Universal QA Agent.",
+  "description": "Repository onboarding, Jira test generation, and PR review with Universal QA Agent.",
   "owner": {
     "name": "RavenGeeVee",
     "url": "https://github.com/RavenGeeVee"
@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "universal-qa-agent",
-      "description": "Learn automation repositories and turn Jira requirements into reviewable tests.",
+      "description": "Learn automation repositories, generate Jira tests, and address PR review feedback.",
       "source": "./plugins/universal-qa-agent"
     }
   ]

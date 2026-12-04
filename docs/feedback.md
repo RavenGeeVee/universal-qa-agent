@@ -1,6 +1,6 @@
 # Feedback and shared improvement
 
-Both QA skills can turn user feedback into a reviewable draft. Repository-specific findings stay in local knowledge; reusable improvements go through an explicitly submitted GitHub issue or PR and maintainer review. Conversations are not collected centrally, and using a skill does not automatically update it for other users.
+The QA skills can turn user feedback into a reviewable draft. Repository-specific findings stay in local knowledge; reusable improvements go through an explicitly submitted GitHub issue or PR and maintainer review. Conversations are not collected centrally, and using a skill does not automatically update it for other users.
 
 ## Give feedback during a task
 

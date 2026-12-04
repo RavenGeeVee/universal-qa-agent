@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "universal-qa-agent",
-  "version": "0.1.6",
-  "description": "Learn automation repositories and turn Jira requirements into reviewable tests.",
+  "version": "0.1.7",
+  "description": "Learn automation repositories, generate Jira tests, and address PR review feedback.",
   "author": {
     "name": "RavenGeeVee",
     "url": "https://github.com/RavenGeeVee"
@@ -17,7 +17,7 @@
       "interface": {
         "displayName": "Universal QA Agent",
         "shortDescription": "Jira to repository-aware tests",
-        "longDescription": "For QA engineers and developers: inspect an automation repository, approve its framework and convention profile, then turn Jira requirements into traceable scenarios, coverage gaps, and an implementation plan. Apply code changes only after approval. Uses project test-case templates when verified, with CSV as a fallback. Requires local Git, Python 3.10+, PyYAML, jsonschema, and a private profile store. Jira access comes from the active agent's integration or issue content supplied by the user. Verification commands require explicit approval. Host permissions govern tool access; the plugin does not provide Jira authentication or enforce tool-level permissions.",
+        "longDescription": "For QA engineers and developers: inspect an automation repository, approve its framework and convention profile, then turn Jira requirements into traceable scenarios, coverage gaps, and an implementation plan. Assess PR review feedback against Jira and current code, propose focused fixes, and draft reviewer replies. Apply code changes only after approval. Uses project test-case templates when verified, with CSV as a fallback. Requires local Git, Python 3.10+, PyYAML, jsonschema, and a private profile store. Jira access comes from the active agent's integration or issue content supplied by the user. Verification commands require explicit approval. Host permissions govern tool access; the plugin does not provide Jira authentication or enforce tool-level permissions.",
         "developerName": "RavenGeeVee",
         "category": "Developer Tools",
         "capabilities": ["Read", "Write"],
@@ -26,7 +26,8 @@
         "privacyPolicyURL": "https://github.com/RavenGeeVee/universal-qa-agent/blob/main/docs/privacy.md",
         "defaultPrompt": [
           "Onboard this automation repository and show its profile for approval.",
-          "Analyze a Jira issue using the approved profile and propose test scenarios and an implementation plan."
+          "Analyze a Jira issue using the approved profile and propose test scenarios and an implementation plan.",
+          "Assess review comments on a supplied PR against Jira and the approved profile, then propose focused fixes and reply drafts."
         ],
         "brandColor": "#155E75",
         "composerIcon": "./assets/icon.svg",

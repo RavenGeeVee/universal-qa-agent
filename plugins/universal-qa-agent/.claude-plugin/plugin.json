@@ -1,7 +1,7 @@
 {
   "name": "universal-qa-agent",
-  "version": "0.1.6",
-  "description": "Learn automation repositories and turn Jira requirements into reviewable tests.",
+  "version": "0.1.7",
+  "description": "Learn automation repositories, generate Jira tests, and address PR review feedback.",
   "author": {
     "name": "RavenGeeVee",
     "url": "https://github.com/RavenGeeVee"

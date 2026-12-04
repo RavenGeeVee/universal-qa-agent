@@ -1,9 +1,10 @@
 # Universal QA Agent
 
-Turn Jira requirements into reviewable tests that follow your automation repository's conventions. This MIT-licensed plugin provides two shared skills for Codex, Claude Code, and supported Copilot clients:
+Turn Jira requirements into reviewable tests that follow your automation repository's conventions. This MIT-licensed plugin provides three shared skills for Codex, Claude Code, and supported Copilot clients:
 
 - `qa-onboard-repo`: inspect a repository and draft a profile of its framework, conventions, and reusable patterns for approval.
 - `jira-test-generator`: map a Jira issue to scenarios and coverage gaps, then implement the plan you approve. Use a verified project test-case template when available; otherwise use the bundled CSV template.
+- `qa-address-pr-review`: assess feedback on a supplied PR against Jira and the approved profile, implement approved fixes, and draft replies.
 
 ## Requirements and setup
 
@@ -14,6 +15,8 @@ After installation, ask the agent to locate this plugin's `requirements-core.txt
 For profile storage, keep a source checkout of [the repository](https://github.com/RavenGeeVee/universal-qa-agent) in a stable local location; its Git-ignored `repo-profiles/` is discovered automatically. Alternatively, choose a private absolute directory and supply `--profiles-dir` on every helper call, or set `UQA_PROFILES_DIR` in the agent process environment. Tell the agent your chosen store before onboarding. Plugin caches are not persistent profile stores. Do not commit profiles or credentials.
 
 ## Install
+
+Published npm `0.1.6` includes onboarding and Jira generation. PR review is available from the updated source checkout until a release containing it is published; see the [PR review setup guide](https://github.com/RavenGeeVee/universal-qa-agent/blob/main/docs/pr-review.md#availability).
 
 For npm personal skills, install the published [@ravengeevee/universal-qa-agent](https://www.npmjs.com/package/@ravengeevee/universal-qa-agent) package using Node.js 22+ and npm:
 
@@ -67,7 +70,9 @@ scenarios, coverage gaps, and the proposed implementation plan.
 Wait for approval before editing code or running verification commands.
 ```
 
-The skills ask for approval before implementation and exact verification commands. Enforcement depends on your host's tools and permissions. The helper checks repository identity and content-bound profile approval; it does not run an autonomous service. Private profile drafts, accepted knowledge, feedback, generated plans, test-case documents, and target code are described in the [artifact guide](https://github.com/RavenGeeVee/universal-qa-agent/blob/main/docs/artifacts.md).
+After pushing the approved implementation and opening a PR, use `qa-address-pr-review` with the PR URL and Jira key. In Codex, select the skill or use `$qa-address-pr-review <PR URL>` for personal skills; in Claude Code, use `/universal-qa-agent:qa-address-pr-review <PR URL>` or `/qa-address-pr-review <PR URL>` for personal skills; in Copilot, request it by name. Review one complete plan covering fixes, exact verification commands and working directories, commit, push, replies, and resolution of satisfied threads. Once approved, the skill completes those stages without asking again for the same scope. Failed required checks or unavailable permissions leave dependent stages pending.
+
+The skills ask for approval before implementation and exact verification commands, honoring clear existing authorization for the same scope. Commit, push, reply, thread resolution, and Jira updates require explicit authorization. Enforcement depends on your host's tools and permissions. The helper checks repository identity and content-bound profile approval; it does not run an autonomous service. Private profile drafts, accepted knowledge, feedback, generated plans, test-case documents, and target code are described in the [artifact guide](https://github.com/RavenGeeVee/universal-qa-agent/blob/main/docs/artifacts.md).
 
 ## Support and data handling
 

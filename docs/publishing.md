@@ -1,8 +1,8 @@
 # Publishing Universal QA Agent
 
-The distributable plugin is `plugins/universal-qa-agent`. Codex and Claude Code install the same two skills, helper, schemas, and empty profile template. Their repository catalogs both use the stable marketplace identifier `universal-qa-local`; that identifier does not mean the repository must be private or local-only.
+The distributable plugin is `plugins/universal-qa-agent`. Codex and Claude Code install the same shared skills, helper, schemas, and empty profile template. Their repository catalogs both use the stable marketplace identifier `universal-qa-local`; that identifier does not mean the repository must be private or local-only.
 
-Version `0.1.6` is published on [npm](https://www.npmjs.com/package/@ravengeevee/universal-qa-agent). Source preparation, successful validation, npm publication, a GitHub release, and acceptance into a vendor directory are separate milestones. An npm release does not imply an OpenAI or Anthropic directory listing.
+The prepared source release `0.1.7` includes `qa-address-pr-review`; published npm `0.1.6` contains onboarding and Jira generation. Publish a new version before advertising PR review as available through npm. Version `0.1.6` is published on [npm](https://www.npmjs.com/package/@ravengeevee/universal-qa-agent). Source preparation, successful validation, npm publication, a GitHub release, and acceptance into a vendor directory are separate milestones. An npm release does not imply an OpenAI or Anthropic directory listing.
 
 ## Release contents and metadata
 
@@ -35,7 +35,7 @@ After approval for this exact packaging command, run it from the source checkout
 rtk python3 scripts/package_plugin.py --archive
 ```
 
-It creates the release folder and `dist/universal-qa-agent-0.1.6.zip`. The ZIP opens directly into the plugin files: `plugin.json`, `.claude-plugin/`, `skills/`, and the remaining public resources, without a wrapper directory. `dist/` is ignored by Git; the clean release folder is committed.
+It creates the release folder and `dist/universal-qa-agent-0.1.7.zip`. The ZIP opens directly into the plugin files: `plugin.json`, `.claude-plugin/`, `skills/`, and the remaining public resources, without a wrapper directory. `dist/` is ignored by Git; the clean release folder is committed.
 
 This repository requires approval for every exact verification command. The following are proposed release checks, not a record that they have run:
 
@@ -63,7 +63,7 @@ After the checks pass and the release diff is approved:
 
 1. Commit the public source changes, both catalogs, and refreshed `plugins/universal-qa-agent` folder. Include the required `Co-authored-by: Codex <noreply@openai.com>` trailer for a Codex-created commit.
 2. Push the reviewed commit to the intended branch with explicit authorization.
-3. Optionally tag that commit as `v0.1.6` and attach the generated ZIP to a GitHub release. Confirm the tag and release destination before publishing.
+3. Optionally tag that commit as `v0.1.7` and attach the generated ZIP to a GitHub release. Confirm the tag and release destination before publishing.
 4. From a clean host setup, install from `RavenGeeVee/universal-qa-agent` using the [documented commands](../README.md#choose-your-installation). Check that it fetches the committed release rather than a development copy.
 
 Once pushed to an accessible repository, the catalogs provide direct GitHub distribution. That does not automatically put the plugin in either vendor's public directory.
