@@ -2,7 +2,7 @@
 
 This reference describes the full Universal QA Agent workflows shared by Codex, Claude Code, and GitHub Copilot. The **agent repository** is the Universal QA Agent source checkout. The **target repository** is the automation project being onboarded or extended.
 
-Onboarding saves repository knowledge in the agent repository's profile store. Jira generation presents structured planning artifacts and, after approval, changes automation files in the target repository. PR review presents comment dispositions and reply drafts, then applies approved fixes to the target repository. A plan, a generated test, and a passing test run are separate outcomes.
+Onboarding saves repository knowledge in the agent repository's profile store. Jira generation presents structured planning artifacts and, after approval, changes automation files in the target repository. PR review presents comment dispositions and reply drafts, then applies approved fixes to the target repository. Framework migration creates an approved separate destination repository and private resumable progress documents while leaving the source read-only. A plan, a generated test, and a passing test run are separate outcomes.
 
 ## Repository onboarding: `qa-onboard-repo`
 
@@ -105,6 +105,23 @@ The skill uses a supplied PR URL, the current PR revision, Jira requirements, an
 
 No new profile files, mandatory JSON review contract, permanent per-PR folder, or remote review comments are generated automatically. The helper's existing schemas validate their own artifact types; they do not validate the PR disposition table. Profile changes and saved feedback follow the existing approval rules.
 
+## Framework migration: `qa-migrate-framework`
+
+The skill assesses UI, backend API/service, integration, contract, and other source test frameworks against explicit target requirements before committing to supported scope. BDD is optional. Source and destination are separate repositories with separate profile identities; source conventions are evidence, not automatic approval of the target design. See [framework migration](framework-migration.md).
+
+| Artifact | Document/file type | Location and conditions |
+| --- | --- | --- |
+| Migration plan | Markdown (`.md`) | Default destination `migration/migration-plan.md`, after approval of destination creation and artifact storage. Records source revision, target design, compatibility decisions, pilot/batches, file scope, exact commands and working directories, and approval scope. |
+| Scenario ledger | CSV (`.csv`) | Default destination `migration/scenario-ledger.csv`. Maps stable source scenario IDs, assertion/behavior evidence, destination scenarios, status, blockers, approved exclusions, and verification evidence. Supports migrations with expanded or merged scenarios without silently dropping coverage. |
+| Execution log | Markdown (`.md`) | Default destination `migration/execution-log.md`. Records actual commands, working directories, outcomes, relevant revisions, completed batches, failures, and the next resumable step. Never stores credentials. |
+| Destination framework | Target-native source and configuration | Approved new repository: runner/framework configuration, test implementations, fixtures/helpers or API clients, dependency metadata, setup documentation, and CI configuration as agreed. Backend artifacts may include non-secret contract/schema expectations, test-data setup/cleanup helpers, and approved service/dependency startup configuration. No single target language or extension is mandatory. |
+| Runtime evidence | Framework-dependent reports, logs, images, video, or traces | Only when approved commands execute and produce them; keep sensitive output ignored/private. Generated code alone is not verified parity. |
+| Destination profile | YAML/Markdown and approval marker | The selected private profile store after destination onboarding and explicit profile acceptance. Source approval is not reused as destination approval. |
+
+The `migration/` directory is private and Git-ignored by default. Report its paths so the user can retain the files for resuming; committing or sharing sanitized progress artifacts is an explicit choice. The plan and log are Markdown, and the ledger is CSV; no new JSON migration deliverable is imposed. Preserve CSV quoting and protect spreadsheet exports from formula execution without losing original scenario meaning.
+
+Statuses distinguish generated/migrated code from verified behavior, blocked work, and explicitly approved exclusions. Pending work remains visible. End-to-end claims require actual execution against the intended accessible application or backend service, with its required dependencies, appropriate data, and environment; compilation, discovery, mocks, or stubs do not establish full behavioral parity. Existing helper schemas validate their own artifact types, not migration ledgers, progress logs, or runtime parity.
+
 ## Storage and distribution
 
 - Local profiles under the source checkout's `repo-profiles/` are Git-ignored. The distributed plugin includes the empty template, not onboarded repository knowledge.
@@ -112,6 +129,6 @@ No new profile files, mandatory JSON review contract, permanent per-PR folder, o
 - Files under `schemas/` are bundled JSON Schema definitions (`.schema.json`), not artifacts generated by each skill run.
 - The skills do not automatically commit, push, publish reports, reply to reviews, resolve threads, or update Jira issues. External changes need an explicit request and the relevant host permissions.
 
-See [onboarding](repository-onboarding.md), [Jira automation](jira-automation.md), and [knowledge maintenance](knowledge-maintenance.md) for the workflow and approval rules.
+See [onboarding](repository-onboarding.md), [Jira automation](jira-automation.md), [PR review](pr-review.md), [framework migration](framework-migration.md), and [knowledge maintenance](knowledge-maintenance.md) for the workflow and approval rules.
 
 The skills support [reviewed user feedback](feedback.md). Local feedback notes do not change profile approval digests or update shared skills automatically. The GitHub feedback issue template is a contribution resource, not a file generated in the target repository.

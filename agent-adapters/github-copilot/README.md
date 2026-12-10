@@ -22,3 +22,5 @@ Profiles use the discovered Universal QA Agent source checkout's `repo-profiles`
 See the [installation and usage guide](../../README.md#github-copilot-installation) for prerequisites and agent-specific steps, and [environment setup](../../docs/local-development.md) for Python, Windows, and shared profiles.
 
 For PR feedback, ask Copilot to use `qa-address-pr-review` with the PR URL and Jira key. See [PR review setup and prompts](../../docs/pr-review.md), including source installation before its npm release.
+
+For framework migration, ask Copilot to use `qa-migrate-framework` with the source, an unused destination path, and explicit target requirements. Source suites can be UI or backend API/service, integration, contract, and other tests; preserve their test boundary and select target tooling accordingly. See [framework migration](../../docs/framework-migration.md) for scope, approvals, and availability.

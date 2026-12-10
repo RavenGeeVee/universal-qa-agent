@@ -1,10 +1,11 @@
 # Universal QA Agent
 
-Turn Jira requirements into automated tests that follow your repository's existing conventions. Universal QA Agent works with **Codex**, **Claude Code**, and **GitHub Copilot** using three shared workflows:
+Turn Jira requirements into automated tests that follow your repository's existing conventions. Universal QA Agent works with **Codex**, **Claude Code**, and **GitHub Copilot** using four shared workflows:
 
 - **qa-onboard-repo** inspects an automation repository and creates an evidence-backed profile of its framework, structure, conventions, and reusable patterns.
 - **jira-test-generator** analyzes a Jira issue, maps requirements to scenarios, identifies coverage gaps, and implements the changes you approve.
 - **qa-address-pr-review** reviews feedback on a supplied PR against Jira and the approved repository profile, proposes focused fixes, and drafts reviewer replies.
+- **qa-migrate-framework** assesses UI, backend API/service, integration, contract, and other test frameworks against your chosen target stack, plans a separate destination repository, and migrates approved scenarios with resumable evidence of what was verified or blocked.
 
 Each coding agent supplies its own model and tools. The local Python helper handles repository identity, profile approval, and artifact validation. Jira access comes from the connection available in your agent session, or from issue content you provide.
 
@@ -22,7 +23,7 @@ Each coding agent supplies its own model and tools. The local Python helper hand
 
 Install once per machine and use the workflows across your automation repositories. Choose one installation method per host to avoid duplicate skills. All three native plugin installations use the same release at `plugins/universal-qa-agent`; host manifests provide compatibility while root `skills/` supplies the shared workflows. Personal links require keeping their source checkout or global npm package available. Profile discovery uses a local source checkout even for installed packages, unless you select a store explicitly. Local installation does not provision cloud agent environments or enable plugins in every Copilot client.
 
-The PR-review skill is available in this source checkout. Published npm `0.1.6` contains the onboarding and Jira-generation skills; use the [source installation route](docs/pr-review.md#availability) for PR review until a release containing it is published.
+Framework migration is included in the prepared source release `0.1.8`, which has not been published. Use the [source installation route](docs/framework-migration.md#availability) to try it. Install a release that explicitly includes the skill you need.
 
 ## npm installation
 
@@ -33,7 +34,7 @@ npm install -g @ravengeevee/universal-qa-agent
 universal-qa-agent install --agent codex
 ```
 
-For a locally built release, an approved `npm pack` produces a tarball you can install with `npm install -g ./ravengeevee-universal-qa-agent-0.1.7.tgz`, then use the same explicit setup command. Global installation changes command links; setup changes the selected host's skill links. Use an approved environment for installation testing. See the [local tarball route](docs/local-development.md#npm-personal-skills).
+For a locally built release, an approved `npm pack` produces a tarball you can install with `npm install -g ./ravengeevee-universal-qa-agent-0.1.8.tgz`, then use the same explicit setup command. Global installation changes command links; setup changes the selected host's skill links. Use an approved environment for installation testing. See the [local tarball route](docs/local-development.md#npm-personal-skills).
 
 Use `--agent claude` or `--agent copilot` instead, or repeat the setup command for another host. This creates personal skill links through the same Python installer used by a source checkout. npm installation alone does not configure an agent; there is no automatic `postinstall` setup. The CLI requires Python 3.10+ and accepts an absolute interpreter path through `UQA_PYTHON`.
 
@@ -202,6 +203,8 @@ For Jira work, the agent connects each scenario to its requirements, compares it
 
 After an authorized push and PR creation, invoke `qa-address-pr-review` with the PR URL. It checks review comments against the current PR revision, Jira requirements, and the approved profile; presents a disposition for each comment; and presents a complete review-round plan. One approval covers its fixes, exact verification commands, commit, push, posted replies, and resolution of satisfied threads, without repeated confirmation. Failed checks or unavailable permissions leave dependent stages pending. See [PR review workflow and prompts](docs/pr-review.md).
 
+For a framework migration, invoke `qa-migrate-framework` with a source repository, an unused destination path, and explicit target requirements. It assesses compatibility before promising scope, keeps the source unchanged, and presents the destination design, scenario mappings, pilot, and exact commands for approval. After approval it scaffolds a separate local repository, onboards that destination, verifies representative scenarios, and continues approved batches with durable progress records. For backend tests, preserve API contracts, authentication, data/transaction effects, service dependencies, and cleanup as well as assertions. For example, REST Assured/Java tests to pytest/Python service tests is a possible migration, just as Java/Selenium to Playwright is a UI example; neither is a fixed route. BDD is optional and its runner/integration must be selected explicitly. See [framework migration](docs/framework-migration.md).
+
 The agent requests approval for profile acceptance, target edits, exact verification commands, and knowledge updates. Clear, current authorization is honored without repeated approval requests. Committing, pushing, replying, resolving review threads, and updating Jira need explicit authorization for those actions. Tool-level enforcement depends on the host's permission configuration; conversational approval alone is not a technical gate.
 
 ## Artifacts to expect
@@ -212,6 +215,7 @@ The agent requests approval for profile acceptance, target edits, exact verifica
 | `jira-test-generator` test cases | Scenarios and requirement links in the project's established test-case template | Verified project format from repository evidence or authorized Jira/Zephyr reads; generic CSV fallback | Format, template source, and save location are proposed for review. No permanent report directory is prescribed. |
 | `jira-test-generator` analysis and planning | Requirement analysis, coverage decisions, and automation plan | Structured JSON contracts with conversation text/tables for review | No permanent filename or report directory is prescribed. |
 | `qa-address-pr-review` | Comment dispositions, focused fix plan, verification status, and reviewer reply drafts | Conversation text/tables; optional Markdown report at an agreed path | Conversation by default; approved fixes go in the target repository. One complete-plan approval covers fixes, exact verification, commit, push, replies, and resolution of satisfied threads. |
+| `qa-migrate-framework` | Destination framework, migration plan, scenario/assertion mappings, execution evidence, and handover | Target-native files; Markdown plan/log and CSV scenario ledger | Approved new destination repository; private progress documents default to its Git-ignored `migration/` directory. Source and destination profiles remain separate. |
 | Approved implementation | New or extended tests and required supporting code/data | Target-native source/data formats, such as Java, Kotlin, TypeScript, Python, Gherkin, JSON, or YAML | Approved locations in the target automation repository. |
 | Approved verification | Validation output and any framework-generated results | Helper JSON output; framework-dependent HTML/XML/JSON reports, logs, images, or traces | Command output and the framework's configured output locations; only when execution occurs and produces them. |
 | Final report and knowledge learning | Traceability, changes, outcomes, gaps, and any proposed knowledge update | Conversation text/tables; JSON knowledge proposals when needed | Conversation by default; accepted profile changes require separate approval. |
@@ -287,7 +291,7 @@ Restart the agent afterward. Updates do not install Python dependencies or move 
 
 | Location | Purpose |
 | --- | --- |
-| `skills/` | Shared onboarding, Jira automation, and PR review workflows |
+| `skills/` | Shared onboarding, Jira automation, PR review, and framework migration workflows |
 | `scripts/qa_agent.py` | Identity-scoped profiles, local schema/cross-artifact validation, and content-bound approval |
 | `scripts/install_agent_skills.py` | Personal skill installation for each supported agent |
 | `package.json` and `bin/universal-qa-agent.cjs` | npm package metadata and explicit personal-skill setup command |
@@ -315,6 +319,7 @@ The shared release package includes Codex and Claude Code manifests and standalo
 - [Repository onboarding](docs/repository-onboarding.md)
 - [Jira-to-automation workflow](docs/jira-automation.md)
 - [Addressing PR review feedback](docs/pr-review.md)
+- [Framework migration into a separate repository](docs/framework-migration.md)
 - [Knowledge maintenance](docs/knowledge-maintenance.md)
 - [Identity, validation, capabilities, and approval controls](docs/p0-design-controls.md)
 - [Test commands and coverage](tests/README.md)

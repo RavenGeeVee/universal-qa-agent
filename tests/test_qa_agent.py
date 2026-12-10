@@ -395,6 +395,7 @@ class SkillInstallerTests(unittest.TestCase):
 
             self.assertEqual(len(agent_installer.SKILLS), len(links))
             self.assertTrue((skills_root / "qa-address-pr-review" / "SKILL.md").is_file())
+            self.assertTrue((skills_root / "qa-migrate-framework" / "SKILL.md").is_file())
             for source, destination in links:
                 self.assertEqual(source.resolve(), destination.resolve())
 
@@ -470,6 +471,7 @@ class AgentInstallerTests(unittest.TestCase):
                 self.assertEqual({host}, {name for name, _, _ in links})
                 self.assertEqual(len(agent_installer.SKILLS), len(links))
                 self.assertTrue((home / directory / "qa-address-pr-review" / "SKILL.md").is_file())
+                self.assertTrue((home / directory / "qa-migrate-framework" / "SKILL.md").is_file())
                 for _, source, destination in links:
                     self.assertEqual(home / directory / source.name, destination)
                     self.assertEqual(source.resolve(), destination.resolve())
@@ -515,6 +517,7 @@ class PluginPackageTests(unittest.TestCase):
             "skills/qa-onboard-repo/SKILL.md",
             "skills/jira-test-generator/SKILL.md",
             "skills/qa-address-pr-review/SKILL.md",
+            "skills/qa-migrate-framework/SKILL.md",
             "schemas/repository-profile.schema.json",
             "schemas/automation-plan.schema.json",
             "schemas/requirement-analysis.schema.json",

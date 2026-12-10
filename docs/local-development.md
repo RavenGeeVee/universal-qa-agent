@@ -1,6 +1,6 @@
 # Installation and operation guide
 
-Universal QA Agent provides the same three workflows through native plugins for Codex, Claude Code, and GitHub Copilot CLI, or personal skills for supported local clients. Install on the machine where the coding agent runs, then open any target automation repository in that agent. The [README](../README.md) gives per-agent commands and first-use prompts; this guide covers environment setup and operation.
+Universal QA Agent provides the same four workflows through native plugins for Codex, Claude Code, and GitHub Copilot CLI, or personal skills for supported local clients. Install on the machine where the coding agent runs, then open any target automation repository in that agent. The [README](../README.md) gives per-agent commands and first-use prompts; this guide covers environment setup and operation.
 
 ## Prerequisites
 
@@ -48,7 +48,7 @@ The shared plugin package includes `requirements-core.txt` and its helper; a Pyt
 
 ## npm personal skills
 
-Published npm `0.1.6` includes onboarding and Jira generation; the source checkout also includes PR review. To use the new skill before its npm release, follow [source setup](pr-review.md#availability). Version `0.1.6` is published as [@ravengeevee/universal-qa-agent](https://www.npmjs.com/package/@ravengeevee/universal-qa-agent). Install it globally, then set up the personal skills for your chosen agent:
+Framework migration is prepared in source release `0.1.8`, which is unpublished; use [source setup](framework-migration.md#availability) to try it. For an available published release, install [@ravengeevee/universal-qa-agent](https://www.npmjs.com/package/@ravengeevee/universal-qa-agent) globally, then set up the personal skills for your chosen agent:
 
 ```sh
 npm install -g @ravengeevee/universal-qa-agent
@@ -60,7 +60,7 @@ Select `claude` or `copilot` instead of `codex`, or repeat the setup for each ho
 To try a locally built release, first obtain approval for `npm pack` and inspect the produced tarball as described in the [publishing guide](publishing.md#publish-the-npm-package). From the directory containing that reviewed tarball, install it locally into the global npm location:
 
 ```sh
-npm install -g ./ravengeevee-universal-qa-agent-0.1.7.tgz
+npm install -g ./ravengeevee-universal-qa-agent-0.1.8.tgz
 universal-qa-agent install --agent codex
 ```
 
@@ -188,6 +188,12 @@ These commands install personal skills on your local machine. Cloud sessions run
 7. After an explicitly authorized push and PR creation, invoke `qa-address-pr-review` with the PR URL and Jira key. Review and approve one complete plan covering fixes, exact verification commands and working directories, commit, push, replies, and resolution of satisfied threads. The skill completes those stages without asking again for the same scope. Failed required checks or unavailable permissions leave dependent stages pending; merging and Jira updates are outside the default round. See [PR review setup and prompts](pr-review.md).
 
 The profile helper performs deterministic checks. The coding agent uses its own model and tools for analysis, planning, and code changes. Profile-store writes, target edits, commands, and Jira access remain subject to the active host's permissions.
+
+## Migrating a framework
+
+Use `qa-migrate-framework` with the source path, an unused separate destination path, and the target framework/language/test-type requirements. The workflow covers UI and backend API/service, integration, contract, and other test frameworks, assessing capability mapping rather than assuming every source feature transfers. BDD is optional; select a compatible runner/integration in the target design when requested. It keeps the source read-only and uses its approved profile, then onboards the new destination after scaffolding with its own identity and approval.
+
+One approved migration plan can cover destination creation, scaffolding, bounded edits, and the exact dependency-installation and verification commands with their working directories. Honor narrower approval and obtain fresh approval for changed commands or scope. Start with a representative pilot, then continue approved batches; preserve assertions and record blocked or unsupported behavior. For backend suites, include request/response and schema assertions, auth boundaries, service dependencies, data/transaction effects, messaging where applicable, and startup/cleanup scope. Full end-to-end evidence requires the intended application or service, its dependencies, environment, and test-data access. Commits, hosted repository creation, pushes, and PRs occur only when explicitly included in scope. See [setup, prompts, artifacts, and resume behavior](framework-migration.md).
 
 ## Shared profiles across agents
 

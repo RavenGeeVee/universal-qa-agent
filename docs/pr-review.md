@@ -4,7 +4,7 @@ Use `qa-address-pr-review` after the Jira implementation has been approved, push
 
 ## Availability
 
-The skill is included in the prepared source release `0.1.7`, which has not yet been published. Published npm `0.1.6` includes onboarding and Jira generation; updating to that version does not add PR review. Until a release containing the new skill is published, use the source checkout and rerun the personal-skill installer for your host:
+The source checkout includes this skill. Check that your installed release contains PR review, or use the source checkout and rerun the personal-skill installer for your host:
 
 ```sh
 python3 scripts/install_agent_skills.py --agent codex

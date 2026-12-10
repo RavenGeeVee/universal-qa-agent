@@ -7,7 +7,7 @@ import stat
 import subprocess
 
 
-SKILLS = ("qa-onboard-repo", "jira-test-generator", "qa-address-pr-review")
+SKILLS = ("qa-onboard-repo", "jira-test-generator", "qa-address-pr-review", "qa-migrate-framework")
 HOST_SKILLS_DIRS = {
     "Claude Code": Path(".claude/skills"),
     "GitHub Copilot": Path(".copilot/skills"),
