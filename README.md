@@ -315,6 +315,8 @@ The coding agent performs analysis, scenario design, and code editing; determini
 
 The shared release package includes Codex and Claude Code manifests and standalone usage documentation. See the [publishing guide](docs/publishing.md) for release preparation, approved verification, GitHub distribution, and the separate OpenAI and Anthropic directory submissions. The [privacy notice](docs/privacy.md) explains local storage and the role of your agent provider and connected tools.
 
+After one-time npm trusted-publisher setup, publishing a stable GitHub release can publish its matching version to npm through [the release workflow](.github/workflows/publish-npm.yml). The tag must match `v<package.json version>`. Complete the approved pre-release checks first; the workflow checks release/package metadata and publishes without automatically running tests. See [GitHub release to npm setup](docs/publishing.md#publish-automatically-from-a-github-release).
+
 ## Further documentation
 
 - [Skill artifacts, document types, and storage locations](docs/artifacts.md)

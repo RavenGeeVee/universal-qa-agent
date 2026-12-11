@@ -63,12 +63,42 @@ After the checks pass and the release diff is approved:
 
 1. Commit the public source changes, both catalogs, and refreshed `plugins/universal-qa-agent` folder. Include the required `Co-authored-by: Codex <noreply@openai.com>` trailer for a Codex-created commit.
 2. Push the reviewed commit to the intended branch with explicit authorization.
-3. Optionally tag that commit as `v0.1.9` and attach the generated ZIP to a GitHub release. Confirm the tag and release destination before publishing.
+3. For automated npm publication, tag that reviewed commit as `v0.1.9` and publish a stable GitHub release after completing the one-time setup below. Confirm the tag and release destination before publishing. The generated plugin ZIP can be attached separately.
 4. From a clean host setup, install from `RavenGeeVee/universal-qa-agent` using the [documented commands](../README.md#choose-your-installation). Check that it fetches the committed release rather than a development copy.
 
 Once pushed to an accessible repository, the catalogs provide direct GitHub distribution. That does not automatically put the plugin in either vendor's public directory.
 
 ## Publish the npm package
+
+### Publish automatically from a GitHub release
+
+The local workflow [`.github/workflows/publish-npm.yml`](../.github/workflows/publish-npm.yml) publishes the public package when a stable GitHub release is published. A draft, prerelease, tag push alone, or website deployment does not publish npm. It checks out the release commit, requires tag `v<package.json version>`, checks source/package manifest identities and versions, packs only allowed public resources, and publishes that exact tarball to npm's `latest` tag. Lifecycle scripts are disabled; no npm token is stored in this workflow.
+
+Complete this one-time setup before publishing the first automated release:
+
+1. Push the reviewed workflow to the repository, including the commit that will be tagged.
+2. In GitHub **Settings → Environments**, create **`npm`** and configure deployment rules for the intended release tags, such as `v*`. Required reviewers are optional: leave them unset for release-to-npm automation, or add them if you want a second approval before publishing. Protect who can create or change release tags and publish releases.
+3. Open [the npm package settings](https://www.npmjs.com/package/@ravengeevee/universal-qa-agent/access) with a package-maintainer account. Add a **GitHub Actions trusted publisher** with these exact values:
+
+   | Field | Value |
+   | --- | --- |
+   | Organization or user | `RavenGeeVee` |
+   | Repository | `universal-qa-agent` |
+   | Workflow filename | `publish-npm.yml` |
+   | Environment | `npm` |
+   | Allowed actions | Enable direct `npm publish` |
+
+The workflow uses GitHub-hosted runners, Node.js 24, an npm CLI minimum-version guard, and OIDC with provenance. The workflow filename and environment must match the trusted-publisher configuration. See [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) for account setup and provider requirements.
+
+For each release, update all source and packaged versions together, complete the approved release checks and package review above, then push the reviewed commit. In GitHub **Releases → Draft a new release**, select that commit and a matching tag such as `v0.1.9`, add release notes, leave the prerelease option off, and publish. Publication proceeds automatically unless you configured required environment reviewers; in that case, approve the waiting `npm` deployment. Check the **Publish npm package** Actions run and npm availability before announcing success.
+
+This workflow does not automatically run tests, builds, lint, or host validators. Those remain explicit, approved pre-release work under this repository's verification policy. Its metadata/package guards are publication preconditions, not evidence that the skills or CLI passed their tests. No dependency installation is needed for this package's zero-dependency Node launcher, and release caching is disabled.
+
+Before enabling or approving this external publication, review the workflow's exact packaging/publishing steps. Repository release publication, npm publication, and vendor-directory acceptance remain distinct outcomes. The workflow does not create vendor listings or attach the separate plugin ZIP.
+
+An npm version cannot be overwritten. If authentication or a guard fails before publication, fix the setup or release contents and rerun only after checking registry state. If that version already exists, do not delete/recreate the release or repeatedly rerun to replace it; prepare a new version and matching release instead. Failed publishing remains a failed Actions run rather than being treated as success.
+
+### Manual npm publication
 
 The public package is `@ravengeevee/universal-qa-agent`. For subsequent releases, use an account with publishing access to this npm scope and select a new version; do not try to republish `0.1.6`. Keep long-term ownership independent of temporary organization access. The npm package has no runtime Node dependencies and no automatic installation hook; its launcher requires Node.js 22+ and delegates explicit setup to the bundled Python installer.
 

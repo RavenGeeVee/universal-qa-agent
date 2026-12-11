@@ -61,14 +61,14 @@
       <div class="demo-intro"><div><p class="eyebrow">JOURNEY 01 / JIRA TO PR REVIEW</p><h2 id="demo-title">From ticket<br>to <em>review addressed.</em></h2></div><p>Follow fictional ticket QA-123 from onboarding to implementation and PR feedback. Choose a stage to see the plan, approval, and delivery evidence. This is an illustration, not a recording or live agent execution.</p></div>
       <div class="walkthrough">
         <div class="demo-stages" role="group" aria-label="Walkthrough stages">
-          <button class="stage-button is-active" type="button" data-demo="demo-onboard" aria-controls="demo-onboard" aria-pressed="true"><span class="mono">01</span><span>Onboard the repo<small>Find the existing patterns</small></span><span aria-hidden="true">↗</span></button>
-          <button class="stage-button" type="button" data-demo="demo-ticket" aria-controls="demo-ticket" aria-pressed="false"><span class="mono">02</span><span>Read the requirement<small>Keep assumptions visible</small></span><span aria-hidden="true">↗</span></button>
-          <button class="stage-button" type="button" data-demo="demo-plan" aria-controls="demo-plan" aria-pressed="false"><span class="mono">03</span><span>Compare and plan<small>Reuse before creating</small></span><span aria-hidden="true">↗</span></button>
-          <button class="stage-button" type="button" data-demo="demo-approval" aria-controls="demo-approval" aria-pressed="false"><span class="mono">04</span><span>Review the scope<small>Approve before changes</small></span><span aria-hidden="true">↗</span></button>
-          <button class="stage-button" type="button" data-demo="demo-implement" aria-controls="demo-implement" aria-pressed="false"><span class="mono">05</span><span>Implement and open a PR<small>Verify the approved changes</small></span><span aria-hidden="true">↗</span></button>
-          <button class="stage-button" type="button" data-demo="demo-review" aria-controls="demo-review" aria-pressed="false"><span class="mono">06</span><span>Assess PR feedback<small>Check Jira and current code</small></span><span aria-hidden="true">↗</span></button>
-          <button class="stage-button" type="button" data-demo="demo-round" aria-controls="demo-round" aria-pressed="false"><span class="mono">07</span><span>Approve the review round<small>One plan, one scoped approval</small></span><span aria-hidden="true">↗</span></button>
-          <button class="stage-button" type="button" data-demo="demo-delivery" aria-controls="demo-delivery" aria-pressed="false"><span class="mono">08</span><span>Deliver and confirm<small>Commit, push, reply, resolve</small></span><span aria-hidden="true">↗</span></button>
+          <button class="stage-button is-active" type="button" data-demo="demo-onboard" aria-controls="demo-onboard" aria-pressed="true"><span class="mono">Step 1</span><span>Onboard the repo<small>Find the existing patterns</small></span><span aria-hidden="true">↗</span></button>
+          <button class="stage-button" type="button" data-demo="demo-ticket" aria-controls="demo-ticket" aria-pressed="false"><span class="mono">Step 2</span><span>Read the requirement<small>Keep assumptions visible</small></span><span aria-hidden="true">↗</span></button>
+          <button class="stage-button" type="button" data-demo="demo-plan" aria-controls="demo-plan" aria-pressed="false"><span class="mono">Step 3</span><span>Compare and plan<small>Reuse before creating</small></span><span aria-hidden="true">↗</span></button>
+          <button class="stage-button" type="button" data-demo="demo-approval" aria-controls="demo-approval" aria-pressed="false"><span class="mono">Step 4</span><span>Review the scope<small>Approve before changes</small></span><span aria-hidden="true">↗</span></button>
+          <button class="stage-button" type="button" data-demo="demo-implement" aria-controls="demo-implement" aria-pressed="false"><span class="mono">Step 5</span><span>Implement and open a PR<small>Verify the approved changes</small></span><span aria-hidden="true">↗</span></button>
+          <button class="stage-button" type="button" data-demo="demo-review" aria-controls="demo-review" aria-pressed="false"><span class="mono">Step 6</span><span>Assess PR feedback<small>Check Jira and current code</small></span><span aria-hidden="true">↗</span></button>
+          <button class="stage-button" type="button" data-demo="demo-round" aria-controls="demo-round" aria-pressed="false"><span class="mono">Step 7</span><span>Approve the review round<small>One plan, one scoped approval</small></span><span aria-hidden="true">↗</span></button>
+          <button class="stage-button" type="button" data-demo="demo-delivery" aria-controls="demo-delivery" aria-pressed="false"><span class="mono">Step 8</span><span>Deliver and confirm<small>Commit, push, reply, resolve</small></span><span aria-hidden="true">↗</span></button>
         </div>
         <div class="demo-output">
           <div class="terminal-bar"><span class="terminal-dots" aria-hidden="true">● ● ●</span><span class="mono">SAMPLE OUTPUT / NOT LIVE</span></div>
@@ -88,10 +88,10 @@
     <section class="section container migration-section" id="migration" aria-labelledby="migration-title">
       <div class="section-heading"><p class="eyebrow">FRAMEWORK MIGRATION</p><h2 id="migration-title">A new framework.<br><em>The same testing intent.</em></h2><p>Move UI or backend tests to your chosen stack in a separate repository. Start with a pilot, preserve coverage, and keep compatibility gaps visible. BDD is optional.</p></div>
       <ol class="journey-overview" role="list" aria-label="Migration journey">
-        <li><span class="mono">01</span><h3>Assess</h3><p>Understand the source tests and map what can move to the target framework.</p></li>
-        <li><span class="mono">02</span><h3>Plan &amp; approve</h3><p>Review the target design, migration scope, and exact execution commands.</p></li>
-        <li><span class="mono">03</span><h3>Migrate</h3><p>Create the new repository, prove a pilot, then continue approved batches.</p></li>
-        <li><span class="mono">04</span><h3>Verify &amp; hand over</h3><p>Run approved checks and report verified coverage, remaining gaps, and setup instructions.</p></li>
+        <li><h3>Assess</h3><p>Understand the source tests and map what can move to the target framework.</p></li>
+        <li><h3>Plan &amp; approve</h3><p>Review the target design, migration scope, and exact execution commands.</p></li>
+        <li><h3>Migrate</h3><p>Create the new repository, prove a pilot, then continue approved batches.</p></li>
+        <li><h3>Verify &amp; hand over</h3><p>Run approved checks and report verified coverage, remaining gaps, and setup instructions.</p></li>
       </ol>
       <a class="text-link" href="https://github.com/RavenGeeVee/universal-qa-agent/blob/main/docs/framework-migration.md">Read the full migration guide <span aria-hidden="true">↗</span></a>
       <p class="demo-footnote">Illustrative workflow. Use source setup or a published release containing the required skill.</p>
@@ -100,10 +100,10 @@
     <section class="section container dependency-section" id="dependency-upgrades" aria-labelledby="dependency-title">
       <div class="section-heading"><p class="eyebrow">DEPENDENCY UPGRADES</p><h2 id="dependency-title">New versions.<br><em>A compatible framework.</em></h2><p>Keep the framework you use and adapt it as dependencies evolve. Check for updates on demand, review affected APIs, and approve the work before changes begin.</p></div>
       <ol class="journey-overview" role="list" aria-label="End-to-end dependency upgrade journey">
-        <li><span class="mono">01</span><h3>Detect &amp; assess</h3><p>Check current versions against trusted release sources and find compatibility gaps, deprecations, and affected usages.</p></li>
-        <li><span class="mono">02</span><h3>Author approves</h3><p>Review exact target versions, API replacements, affected files, and execution commands before authorizing the upgrade.</p></li>
-        <li><span class="mono">03</span><h3>Upgrade &amp; adapt</h3><p>Update approved dependencies and affected tests, helpers, configuration, CI, and docs; regenerate lockfiles where used.</p></li>
-        <li><span class="mono">04</span><h3>Verify &amp; report</h3><p>Run approved checks and report actual results, remaining deprecations, and any behavior that could not be verified.</p></li>
+        <li><h3>Detect &amp; assess</h3><p>Check current versions against trusted release sources and find compatibility gaps, deprecations, and affected usages.</p></li>
+        <li><h3>Author approves</h3><p>Review exact target versions, API replacements, affected files, and execution commands before authorizing the upgrade.</p></li>
+        <li><h3>Upgrade &amp; adapt</h3><p>Update approved dependencies and affected tests, helpers, configuration, CI, and docs; regenerate lockfiles where used.</p></li>
+        <li><h3>Verify &amp; report</h3><p>Run approved checks and report actual results, remaining deprecations, and any behavior that could not be verified.</p></li>
       </ol>
       <a class="text-link" href="https://github.com/RavenGeeVee/universal-qa-agent/blob/main/docs/dependency-upgrades.md">Read the full dependency upgrade guide <span aria-hidden="true">↗</span></a>
       <p class="demo-footnote">On-demand checks, with no background updates. A newer version is not automatically compatible, and a successful install is not proof of passing tests. Prepared for unpublished 0.1.9.</p>

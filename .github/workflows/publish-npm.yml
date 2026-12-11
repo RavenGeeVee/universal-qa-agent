@@ -1,0 +1,95 @@
+name: Publish npm package
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'RavenGeeVee/universal-qa-agent' && !github.event.release.draft && !github.event.release.prerelease
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out the released commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Prepare the version-matched public package
+        id: package
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const fs = require('node:fs');
+          const { execFileSync } = require('node:child_process');
+          const read = (path) => JSON.parse(fs.readFileSync(path, 'utf8'));
+          const pkg = read('package.json');
+          assert.equal(pkg.name, '@ravengeevee/universal-qa-agent');
+          assert.match(pkg.version, /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/);
+          assert.equal(process.env.RELEASE_TAG, `v${pkg.version}`, 'Release tag must match package.json');
+          assert.notEqual(pkg.private, true);
+          assert.equal(pkg.publishConfig?.registry, 'https://registry.npmjs.org/');
+          assert.equal(pkg.publishConfig?.access, 'public');
+          for (const [path, name] of [
+            ['plugin.json', 'universal-qa-agent'],
+            ['.claude-plugin/plugin.json', 'universal-qa-agent'],
+            ['plugins/universal-qa-agent/package.json', pkg.name],
+            ['plugins/universal-qa-agent/plugin.json', 'universal-qa-agent'],
+            ['plugins/universal-qa-agent/.claude-plugin/plugin.json', 'universal-qa-agent'],
+          ]) {
+            const manifest = read(path);
+            assert.equal(manifest.name, name, `${path}: unexpected name`);
+            assert.equal(manifest.version, pkg.version, `${path}: version mismatch`);
+          }
+          const npmVersion = execFileSync('npm', ['--version'], { encoding: 'utf8' }).trim();
+          const [major, minor, patch] = npmVersion.split('.').map(Number);
+          assert(major > 11 || (major === 11 && (minor > 5 || (minor === 5 && patch >= 1))),
+            `Trusted publishing needs npm >=11.5.1; found ${npmVersion}`);
+          const [packed] = JSON.parse(execFileSync('npm', ['pack', '--ignore-scripts', '--json'], { encoding: 'utf8' }));
+          assert.equal(packed.name, pkg.name);
+          assert.equal(packed.version, pkg.version);
+          assert.equal(packed.filename, `ravengeevee-universal-qa-agent-${pkg.version}.tgz`);
+          const required = [
+            'package.json', 'README.md', 'LICENSE', 'plugin.json', '.claude-plugin/plugin.json',
+            'bin/universal-qa-agent.cjs', 'scripts/qa_agent.py', 'scripts/install_agent_skills.py',
+            'requirements-core.txt', 'assets/icon.svg', 'repo-profiles/template/profile.yaml',
+            'schemas/repository-profile.schema.json',
+          ];
+          const allowed = (path) => required.includes(path) ||
+            /^skills\/.+\.(md|csv)$/.test(path) || /^schemas\/[^/]+\.schema\.json$/.test(path) ||
+            /^repo-profiles\/template\/.+\.(md|yaml)$/.test(path);
+          const files = new Set(packed.files.map((file) => file.path));
+          for (const path of files) {
+            assert(!path.split('/').includes('..') && allowed(path), `Unexpected package file: ${path}`);
+          }
+          for (const skill of fs.readdirSync('skills', { withFileTypes: true }).filter((entry) => entry.isDirectory())) {
+            required.push(`skills/${skill.name}/SKILL.md`);
+          }
+          for (const path of required) assert(files.has(path), `Missing package file: ${path}`);
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `archive=${packed.filename}\n`);
+          NODE
+
+      - name: Publish the prepared tarball with npm trusted publishing
+        env:
+          PACKAGE_ARCHIVE: ${{ steps.package.outputs.archive }}
+        run: npm publish "$PACKAGE_ARCHIVE" --ignore-scripts --access public --provenance --tag latest --registry=https://registry.npmjs.org/
