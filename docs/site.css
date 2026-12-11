@@ -25,15 +25,18 @@
 .stage-button>.mono,.stage-button>span:last-child{color:var(--muted)}
 .stage-button small{font-size:12px}
 .demo-footnote,.visual-note{font-size:12px;line-height:1.75;color:var(--muted)}
-.migration-overview{list-style:none;padding:0;margin:32px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
-.migration-overview li{border-top:2px solid var(--line);padding-top:18px}
-.migration-overview .mono{font-size:12px;color:var(--green)}
-.migration-overview h3{font-size:17px;line-height:1.4;margin-top:14px;color:var(--ink)}
-.migration-overview p{font-size:14px;line-height:1.75;color:var(--muted);margin-top:10px}
-@media(max-width:950px){.site-header nav{gap:15px}.migration-overview{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){.hero h1{font-size:clamp(36px,8vw,54px);letter-spacing:-1.8px}.site-header nav{width:100%;justify-content:flex-start;margin-left:0;gap:11px 17px}.hero-route h2{font-size:21px}.hero-visual{max-width:500px}.migration-overview{gap:25px 20px}.migration-overview h3{font-size:16px}.skill-card>p,.demo-intro>p{font-size:14px}.demo-footnote{font-size:12px}}
-@media(max-width:420px){.migration-overview{grid-template-columns:1fr}}
+.journey-overview{list-style:none;padding:0;margin:32px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.journey-overview li{border-top:2px solid var(--line);padding-top:18px}
+.journey-overview .mono{font-size:12px;color:var(--green)}
+.journey-overview h3{font-size:17px;line-height:1.4;margin-top:14px;color:var(--ink)}
+.journey-overview p{font-size:14px;line-height:1.75;color:var(--muted);margin-top:10px}
+@media(max-width:950px){.site-header nav{gap:15px}.journey-overview{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.hero h1{font-size:clamp(36px,8vw,54px);letter-spacing:-1.8px}.site-header nav{width:100%;justify-content:flex-start;margin-left:0;gap:11px 17px}.hero-route h2{font-size:21px}.hero-visual{max-width:500px}.journey-overview{gap:25px 20px}.journey-overview h3{font-size:16px}.skill-card>p,.demo-intro>p{font-size:14px}.demo-footnote{font-size:12px}}
+@media(max-width:420px){.journey-overview{grid-template-columns:1fr}}
 @media(max-width:700px){.stage-button>.mono{font-size:11px}.stage-button>span:nth-child(2){font-size:12px}.stage-button small{font-size:11px}}
 
 .skill-card-maintenance{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;column-gap:32px;align-items:start}.skill-card-maintenance .skill-top{grid-column:1/-1}.skill-card-maintenance>p{margin-top:0;max-width:none}.skill-card-maintenance .maintenance-note{font-size:12px;margin-top:20px}
 @media(max-width:700px){.skill-card-maintenance{grid-template-columns:1fr;row-gap:16px}.skill-card-maintenance .text-link,.skill-card-maintenance .maintenance-note{margin-top:0}}
+
+.hero-maintenance-link{display:block;margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;font-weight:650;line-height:1.7;color:var(--green)}
+.dependency-section{border-top:1px solid var(--line)}
