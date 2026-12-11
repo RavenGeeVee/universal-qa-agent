@@ -24,3 +24,5 @@ See the [installation and usage guide](../../README.md#claude-code-installation)
 After an authorized push and PR creation, invoke `/universal-qa-agent:qa-address-pr-review <PR URL>` for the plugin or `/qa-address-pr-review <PR URL>` for personal skills. See [PR review setup and prompts](../../docs/pr-review.md), including source installation before its npm release.
 
 For framework migration, use `/universal-qa-agent:qa-migrate-framework` for the plugin or `/qa-migrate-framework` for personal skills. Supply the source, an unused destination path, and explicit target requirements. Source suites can be UI or backend API/service, integration, contract, and other tests; preserve their test boundary and select target tooling accordingly. See [framework migration](../../docs/framework-migration.md) for scope, approvals, and availability.
+
+For dependency maintenance, use `/universal-qa-agent:qa-upgrade-dependencies` for the native plugin or `/qa-upgrade-dependencies` for personal skills. Request an on-demand assessment and approve exact versions, API adaptations, and command scope before execution. See [dependency upgrades](../../docs/dependency-upgrades.md).

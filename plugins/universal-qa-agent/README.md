@@ -1,11 +1,12 @@
 # Universal QA Agent
 
-Turn Jira requirements into reviewable tests that follow your automation repository's conventions. This MIT-licensed plugin provides four shared skills for Codex, Claude Code, and supported Copilot clients:
+Build and maintain reviewable tests that follow your automation repository's conventions. This MIT-licensed plugin provides five shared skills for Codex, Claude Code, and supported Copilot clients:
 
 - `qa-onboard-repo`: inspect a repository and draft a profile of its framework, conventions, and reusable patterns for approval.
 - `jira-test-generator`: map a Jira issue to scenarios and coverage gaps, then implement the plan you approve. Use a verified project test-case template when available; otherwise use the bundled CSV template.
 - `qa-address-pr-review`: assess feedback on a supplied PR against Jira and the approved profile, implement approved fixes, and draft replies.
 - `qa-migrate-framework`: assess source-to-target test framework compatibility for UI, backend API/service, integration, contract, and other suites, then migrate approved scenarios into a separate repository with behavior mappings and execution evidence. BDD is optional.
+- `qa-upgrade-dependencies`: check newer dependency releases, assess compatibility and affected deprecated APIs, then update selected versions and framework code after author approval.
 
 ## Requirements and setup
 
@@ -17,7 +18,7 @@ For profile storage, keep a source checkout of [the repository](https://github.c
 
 ## Install
 
-Framework migration is included in prepared source release `0.1.8`, which is unpublished; see the [migration setup guide](https://github.com/RavenGeeVee/universal-qa-agent/blob/main/docs/framework-migration.md#availability). Select a release that includes the skills you need.
+Dependency upgrades are included in prepared source release `0.1.9`, which is unpublished; see the [upgrade setup guide](https://github.com/RavenGeeVee/universal-qa-agent/blob/main/docs/dependency-upgrades.md#availability-and-setup). Select a release that includes the skills you need.
 
 For npm personal skills, install the published [@ravengeevee/universal-qa-agent](https://www.npmjs.com/package/@ravengeevee/universal-qa-agent) package using Node.js 22+ and npm:
 
@@ -74,6 +75,8 @@ Wait for approval before editing code or running verification commands.
 After pushing the approved implementation and opening a PR, use `qa-address-pr-review` with the PR URL and Jira key. In Codex, select the skill or use `$qa-address-pr-review <PR URL>` for personal skills; in Claude Code, use `/universal-qa-agent:qa-address-pr-review <PR URL>` or `/qa-address-pr-review <PR URL>` for personal skills; in Copilot, request it by name. Review one complete plan covering fixes, exact verification commands and working directories, commit, push, replies, and resolution of satisfied threads. Once approved, the skill completes those stages without asking again for the same scope. Failed required checks or unavailable permissions leave dependent stages pending.
 
 For migration, invoke `qa-migrate-framework` with a source repository, unused destination path, and explicit target stack. Personal skills use `$qa-migrate-framework` in Codex or `/qa-migrate-framework` in Claude Code; the native Claude plugin uses `/universal-qa-agent:qa-migrate-framework`. Copilot users request it by name. Review compatibility, destination design, pilot, and exact commands before execution. Backend migrations preserve contracts, auth boundaries, data effects, dependency behavior, and cleanup; API-only suites do not require browser tooling. The source remains read-only; the new repository has its own identity and profile approval. Keep Markdown/CSV progress records private and ignored by default. See the [framework migration guide](https://github.com/RavenGeeVee/universal-qa-agent/blob/main/docs/framework-migration.md).
+
+For dependency maintenance, invoke `qa-upgrade-dependencies` (`$qa-upgrade-dependencies` in Codex personal skills, `/universal-qa-agent:qa-upgrade-dependencies` in native Claude Code, `/qa-upgrade-dependencies` in personal Claude skills, or by name in Copilot). Review newer-versus-compatible versions, release-note evidence, affected APIs/files, and exact commands before author approval. The skill then updates approved dependency/code/configuration/lockfile scope and reports actual checks. It runs on demand, with no background updates. See the [dependency upgrade guide](https://github.com/RavenGeeVee/universal-qa-agent/blob/main/docs/dependency-upgrades.md).
 
 The skills ask for approval before implementation and exact verification commands, honoring clear existing authorization for the same scope. Commit, push, reply, thread resolution, and Jira updates require explicit authorization. Enforcement depends on your host's tools and permissions. The helper checks repository identity and content-bound profile approval; it does not run an autonomous service. Private profile drafts, accepted knowledge, feedback, generated plans, test-case documents, and target code are described in the [artifact guide](https://github.com/RavenGeeVee/universal-qa-agent/blob/main/docs/artifacts.md).
 

@@ -66,7 +66,10 @@ def _find_source_checkout():
     home = Path.home()
     linked = set()
     for host in (".agents", ".claude", ".copilot"):
-        for name in ("qa-onboard-repo", "jira-test-generator", "qa-address-pr-review", "qa-migrate-framework"):
+        for name in (
+            "qa-onboard-repo", "jira-test-generator", "qa-address-pr-review",
+            "qa-migrate-framework", "qa-upgrade-dependencies",
+        ):
             skill = home / host / "skills" / name
             if skill.is_dir():
                 source = skill.resolve().parent.parent

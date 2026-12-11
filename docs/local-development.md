@@ -1,6 +1,6 @@
 # Installation and operation guide
 
-Universal QA Agent provides the same four workflows through native plugins for Codex, Claude Code, and GitHub Copilot CLI, or personal skills for supported local clients. Install on the machine where the coding agent runs, then open any target automation repository in that agent. The [README](../README.md) gives per-agent commands and first-use prompts; this guide covers environment setup and operation.
+Universal QA Agent provides the same five workflows through native plugins for Codex, Claude Code, and GitHub Copilot CLI, or personal skills for supported local clients. Install on the machine where the coding agent runs, then open any target automation repository in that agent. The [README](../README.md) gives per-agent commands and first-use prompts; this guide covers environment setup and operation.
 
 ## Prerequisites
 
@@ -48,7 +48,7 @@ The shared plugin package includes `requirements-core.txt` and its helper; a Pyt
 
 ## npm personal skills
 
-Framework migration is prepared in source release `0.1.8`, which is unpublished; use [source setup](framework-migration.md#availability) to try it. For an available published release, install [@ravengeevee/universal-qa-agent](https://www.npmjs.com/package/@ravengeevee/universal-qa-agent) globally, then set up the personal skills for your chosen agent:
+Dependency upgrades are prepared in source release `0.1.9`, which is unpublished; use [source setup](dependency-upgrades.md#availability-and-setup) to try it. For an available published release, install [@ravengeevee/universal-qa-agent](https://www.npmjs.com/package/@ravengeevee/universal-qa-agent) globally, then set up the personal skills for your chosen agent:
 
 ```sh
 npm install -g @ravengeevee/universal-qa-agent
@@ -60,7 +60,7 @@ Select `claude` or `copilot` instead of `codex`, or repeat the setup for each ho
 To try a locally built release, first obtain approval for `npm pack` and inspect the produced tarball as described in the [publishing guide](publishing.md#publish-the-npm-package). From the directory containing that reviewed tarball, install it locally into the global npm location:
 
 ```sh
-npm install -g ./ravengeevee-universal-qa-agent-0.1.8.tgz
+npm install -g ./ravengeevee-universal-qa-agent-0.1.9.tgz
 universal-qa-agent install --agent codex
 ```
 
@@ -194,6 +194,12 @@ The profile helper performs deterministic checks. The coding agent uses its own 
 Use `qa-migrate-framework` with the source path, an unused separate destination path, and the target framework/language/test-type requirements. The workflow covers UI and backend API/service, integration, contract, and other test frameworks, assessing capability mapping rather than assuming every source feature transfers. BDD is optional; select a compatible runner/integration in the target design when requested. It keeps the source read-only and uses its approved profile, then onboards the new destination after scaffolding with its own identity and approval.
 
 One approved migration plan can cover destination creation, scaffolding, bounded edits, and the exact dependency-installation and verification commands with their working directories. Honor narrower approval and obtain fresh approval for changed commands or scope. Start with a representative pilot, then continue approved batches; preserve assertions and record blocked or unsupported behavior. For backend suites, include request/response and schema assertions, auth boundaries, service dependencies, data/transaction effects, messaging where applicable, and startup/cleanup scope. Full end-to-end evidence requires the intended application or service, its dependencies, environment, and test-data access. Commits, hosted repository creation, pushes, and PRs occur only when explicitly included in scope. See [setup, prompts, artifacts, and resume behavior](framework-migration.md).
+
+## Maintaining dependencies
+
+Invoke `qa-upgrade-dependencies` with the repository or module scope, selected packages if any, and release policy such as stable/LTS or exact target versions. It inventories declared/resolved dependencies and checks trusted registry/release guidance on demand; it does not create a background updater. Review compatibility groups, deprecated/removed APIs and affected usages, exact versions, files, lockfile changes, and installation/generation/check commands before author or authorized-maintainer approval.
+
+One complete plan approval covers the listed changes and exact commands without repeated confirmation. Additional packages, versions, or commands require fresh approval. Where lockfiles are used, regenerate them with the approved native package-manager command and inspect unrelated changes; otherwise retain the existing resolution mechanism. Report installs, compile/type checks, discovery, and runtime tests separately; unavailable environment access remains unverified. Commits, pushes, PRs, and profile updates retain their own approval scopes. See [dependency upgrades](dependency-upgrades.md).
 
 ## Shared profiles across agents
 

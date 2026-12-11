@@ -1,6 +1,6 @@
 {
   "name": "universal-qa-local",
-  "description": "Repository onboarding, Jira tests, PR review, and framework migration with Universal QA Agent.",
+  "description": "Repository onboarding, Jira tests, PR review, framework migration, and dependency upgrades with Universal QA Agent.",
   "owner": {
     "name": "RavenGeeVee",
     "url": "https://github.com/RavenGeeVee"
@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "universal-qa-agent",
-      "description": "Onboard repositories, generate Jira tests, address PR reviews, and migrate test frameworks.",
+      "description": "Onboard repositories, generate Jira tests, address reviews, migrate frameworks, and upgrade dependencies.",
       "source": "./plugins/universal-qa-agent"
     }
   ]

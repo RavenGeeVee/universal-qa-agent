@@ -24,3 +24,5 @@ See the [installation and usage guide](../../README.md#github-copilot-installati
 For PR feedback, ask Copilot to use `qa-address-pr-review` with the PR URL and Jira key. See [PR review setup and prompts](../../docs/pr-review.md), including source installation before its npm release.
 
 For framework migration, ask Copilot to use `qa-migrate-framework` with the source, an unused destination path, and explicit target requirements. Source suites can be UI or backend API/service, integration, contract, and other tests; preserve their test boundary and select target tooling accordingly. See [framework migration](../../docs/framework-migration.md) for scope, approvals, and availability.
+
+For dependency maintenance, ask Copilot to use `qa-upgrade-dependencies`. It assesses versions and affected APIs on demand, then adapts the framework only within the author-approved versions, files, and command scope. See [dependency upgrades](../../docs/dependency-upgrades.md).

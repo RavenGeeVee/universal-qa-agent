@@ -1,7 +1,7 @@
 {
   "name": "universal-qa-agent",
-  "version": "0.1.8",
-  "description": "Onboard repositories, generate Jira tests, address PR reviews, and migrate test frameworks.",
+  "version": "0.1.9",
+  "description": "Onboard repositories, generate Jira tests, address reviews, migrate frameworks, and upgrade dependencies.",
   "author": {
     "name": "RavenGeeVee",
     "url": "https://github.com/RavenGeeVee"

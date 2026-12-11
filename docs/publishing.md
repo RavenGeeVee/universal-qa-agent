@@ -2,7 +2,7 @@
 
 The distributable plugin is `plugins/universal-qa-agent`. Codex and Claude Code install the same shared skills, helper, schemas, and empty profile template. Their repository catalogs both use the stable marketplace identifier `universal-qa-local`; that identifier does not mean the repository must be private or local-only.
 
-The prepared source release `0.1.8` adds `qa-migrate-framework` alongside onboarding, Jira generation, and PR review. It has not been published. Verify registry availability before publishing and do not advertise migration as available through npm until a release containing it is published. Source preparation, successful validation, npm publication, a GitHub release, and acceptance into a vendor directory are separate milestones. An npm release does not imply an OpenAI or Anthropic directory listing.
+The prepared source release `0.1.9` adds `qa-upgrade-dependencies` alongside onboarding, Jira generation, PR review, and framework migration. It has not been published. Verify registry availability before publishing and do not advertise dependency upgrades as available through npm until a release containing the skill is published. Source preparation, successful validation, npm publication, a GitHub release, and acceptance into a vendor directory are separate milestones. An npm release does not imply an OpenAI or Anthropic directory listing.
 
 ## Release contents and metadata
 
@@ -35,7 +35,7 @@ After approval for this exact packaging command, run it from the source checkout
 rtk python3 scripts/package_plugin.py --archive
 ```
 
-It creates the release folder and `dist/universal-qa-agent-0.1.8.zip`. The ZIP opens directly into the plugin files: `plugin.json`, `.claude-plugin/`, `skills/`, and the remaining public resources, without a wrapper directory. `dist/` is ignored by Git; the clean release folder is committed.
+It creates the release folder and `dist/universal-qa-agent-0.1.9.zip`. The ZIP opens directly into the plugin files: `plugin.json`, `.claude-plugin/`, `skills/`, and the remaining public resources, without a wrapper directory. `dist/` is ignored by Git; the clean release folder is committed.
 
 This repository requires approval for every exact verification command. The following are proposed release checks, not a record that they have run:
 
@@ -46,7 +46,7 @@ rtk claude plugin validate --strict ./plugins/universal-qa-agent
 rtk claude plugin validate .
 ```
 
-Review the source and packaged diffs for unintended files and private information. Then perform a clean installation in each intended host with an explicit profile store, the prepared Python environment, and a synthetic repository/ticket. Confirm onboarding, profile approval and reload, Jira planning, project-template or CSV output, PR review, write approval, and the requirement to approve exact verification commands. For migration, also exercise separate source/destination identities, representative UI and backend service-test pilots, scenario/assertion mappings, private progress documents, blocked capabilities, and resuming without overwriting work. Backend acceptance should preserve endpoint/contracts, auth boundaries, dependency behavior, data effects, and cleanup against an accessible approved service environment; browser-only checks or substituted stubs do not prove service integration. Registration or manifest validation alone does not demonstrate that the workflows run successfully.
+Review the source and packaged diffs for unintended files and private information. Then perform a clean installation in each intended host with an explicit profile store, the prepared Python environment, and a synthetic repository/ticket. Confirm onboarding, profile approval and reload, Jira planning, project-template or CSV output, PR review, write approval, and the requirement to approve exact verification commands. For migration, also exercise separate source/destination identities, representative UI and backend service-test pilots, scenario/assertion mappings, private progress documents, blocked capabilities, and resuming without overwriting work. Backend acceptance should preserve endpoint/contracts, auth boundaries, dependency behavior, data effects, and cleanup against an accessible approved service environment; browser-only checks or substituted stubs do not prove service integration. For dependency upgrades, exercise declared/resolved version evidence, unavailable private registry access, latest-versus-compatible candidates, deprecated API mappings, author approval, native lockfile regeneration, unrelated-change preservation, bounded fixes, and honest verification reporting. Registration or manifest validation alone does not demonstrate that the workflows run successfully.
 
 For a local Claude Code installation, review and authorize these configuration-changing commands separately:
 
@@ -63,7 +63,7 @@ After the checks pass and the release diff is approved:
 
 1. Commit the public source changes, both catalogs, and refreshed `plugins/universal-qa-agent` folder. Include the required `Co-authored-by: Codex <noreply@openai.com>` trailer for a Codex-created commit.
 2. Push the reviewed commit to the intended branch with explicit authorization.
-3. Optionally tag that commit as `v0.1.8` and attach the generated ZIP to a GitHub release. Confirm the tag and release destination before publishing.
+3. Optionally tag that commit as `v0.1.9` and attach the generated ZIP to a GitHub release. Confirm the tag and release destination before publishing.
 4. From a clean host setup, install from `RavenGeeVee/universal-qa-agent` using the [documented commands](../README.md#choose-your-installation). Check that it fetches the committed release rather than a development copy.
 
 Once pushed to an accessible repository, the catalogs provide direct GitHub distribution. That does not automatically put the plugin in either vendor's public directory.

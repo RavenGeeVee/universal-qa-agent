@@ -1,7 +1,7 @@
 {
   "name": "@ravengeevee/universal-qa-agent",
-  "version": "0.1.8",
-  "description": "Repository onboarding, Jira tests, PR review, and framework migration skills for coding agents.",
+  "version": "0.1.9",
+  "description": "Repository onboarding, Jira tests, PR review, framework migration, and dependency upgrades for coding agents.",
   "license": "MIT",
   "author": "RavenGeeVee",
   "homepage": "https://github.com/RavenGeeVee/universal-qa-agent",
