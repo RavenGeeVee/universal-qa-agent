@@ -11,8 +11,10 @@ Npm package tests check version/license parity with the plugin, the explicit CLI
 Run from the project root only after approving the exact command. On Windows, use `py -3` instead of `python3`.
 
 ```sh
-python3 -m unittest discover -s tests -p 'test_qa_agent.py'
+python3 -m unittest discover -s tests -p 'test_*.py'
 ```
+
+`test_helper_privacy.py` covers both source and packaged Python helpers with analytics tokens configured. It blocks analytics/dotenv SDK imports and socket network access, exercises every helper command with deterministic local mocks, and checks successful exits and handled errors beside an invalid UTF-8 `.env`. Private error details must appear only on stderr; `.env` decoding warnings and external capture attempts fail these checks. The discovery command above includes these regressions; they never contact live services.
 
 The npm launcher has separate Node tests for host routing, Python selection, invalid inputs, subprocess errors, rejection of transient npm-exec skill installation, and opt-in telemetry consent, payload limits, suppression, and failure handling. CLI telemetry cases cover command classification without arguments, consent-scope versioning, and guarded npm lifecycle events that never invoke Python or create consent. Website analytics tests use a simulated browser and mocked transport for consent gating, fixed event fields, privacy preferences, withdrawal across tabs, and storage/network failures. No test should send live analytics. Run only after approving the exact command:
 

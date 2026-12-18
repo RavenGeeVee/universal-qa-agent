@@ -25,6 +25,8 @@ Examples use standard command names. If you use RTK, prefix supported shell comm
 
 Optional website and npm-package analytics use PostHog US Cloud project **827571**. The `phc_` project ingestion token is public client configuration, not a personal or project-secret API key. It permits event submission, not dashboard access. Keep dashboard, personal API, and management credentials out of this repository. Browser and package collectors call the public capture endpoint directly, with no runtime SDK dependency. Package consent covers CLI commands and a telemetry-only npm postinstall hook; neither hook nor skill installation opts users in. See the [event inventory and consent policy](privacy.md#optional-analytics).
 
+`posthog.json` identifies the maintainer's PostHog project for management tools; it is not application consent or runtime configuration. The public capture configuration is bundled in the browser and npm CLI. No `.env` file or `POSTHOG_*` environment variables are needed by the plugin. Python helpers do not load `.env`, initialize analytics SDKs, export logs, or capture exceptions. Configure dashboards using only the documented website/CLI/npm events; profile loading, profile approval, and artifact validation stay local.
+
 Before deploying these changes:
 
 1. In PostHog, open project **827571**, confirm US Cloud and the configured project token, and set **Settings → Project → General → IP data capture** to discard IPs. Disable GeoIP enrichment in project transformations as well; clients also request GeoIP suppression on every event. See [PostHog's collection controls](https://posthog.com/docs/privacy/data-collection).

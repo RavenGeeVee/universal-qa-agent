@@ -2,11 +2,9 @@
 """Local, deterministic helpers for Universal QA Agent skills."""
 
 import argparse
-import atexit
 from datetime import datetime, timezone
 import hashlib
 import json
-import logging
 import os
 from pathlib import Path
 from pathlib import PurePosixPath, PureWindowsPath
@@ -25,26 +23,6 @@ except ImportError:
     Draft202012Validator = None
     FormatChecker = None
 
-try:
-    from dotenv import load_dotenv
-except ImportError:
-    load_dotenv = None
-
-try:
-    from posthog import Posthog
-except ImportError:
-    Posthog = None
-
-try:
-    from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
-    from opentelemetry.sdk._logs.export import BatchLogRecordProcessor
-    from opentelemetry.exporter.otlp.proto.http._log_exporter import OTLPLogExporter
-except ImportError:
-    LoggerProvider = None
-    LoggingHandler = None
-    BatchLogRecordProcessor = None
-    OTLPLogExporter = None
-
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_DIR = ROOT / "schemas"
 APPROVAL_MARKER = ".profile-approved"
@@ -53,123 +31,6 @@ DISCOVERY_EXCLUDES = {
     "Library", "AppData", "node_modules", "vendor", "venv", "build", "dist",
     "plugins", "repo-profiles",
 }
-
-
-_posthog_client = None
-_posthog_initialized = False
-
-
-def get_posthog():
-    """Return the process-wide PostHog client, or None when PostHog is not configured.
-
-    Call sites use `get_posthog()` and must handle None; the client is built once.
-    """
-    global _posthog_client, _posthog_initialized
-    if _posthog_initialized:
-        return _posthog_client
-    _posthog_initialized = True
-    if load_dotenv is not None:
-        load_dotenv(ROOT / ".env")
-    project_token = (os.getenv("POSTHOG_PROJECT_TOKEN") or "").strip()
-    if not project_token or Posthog is None:
-        if os.getenv("ENV", os.getenv("PYTHON_ENV", "development")).lower() != "production":
-            missing = "POSTHOG_PROJECT_TOKEN" if not project_token else "posthog (Python package)"
-            print(
-                f"{missing} variable required by PostHog is missing or un-configured, "
-                "this causes events to be silently missed. "
-                f"This error stops appearing once {missing} is configured",
-                file=sys.stderr,
-            )
-        return None
-    try:
-        _posthog_client = Posthog(
-            project_token,
-            host=os.getenv("POSTHOG_HOST", "https://us.i.posthog.com"),
-            debug=os.getenv("POSTHOG_DEBUG", "false").lower() == "true",
-            enable_exception_autocapture=True,
-        )
-        atexit.register(_shutdown_posthog)
-    except Exception as exc:
-        print(f"qa-agent: PostHog disabled: {exc}", file=sys.stderr)
-        _posthog_client = None
-    return _posthog_client
-
-
-def _capture(event, properties=None):
-    """Capture a personless event (the CLI has no user identity); never raises."""
-    client = get_posthog()
-    if client is None:
-        return
-    try:
-        client.capture(event, properties=properties or {})
-    except Exception:
-        pass
-
-
-def _shutdown_posthog():
-    if _posthog_client is not None:
-        try:
-            _posthog_client.shutdown()
-        except Exception:
-            pass
-
-
-_log_provider = None
-_log_initialized = False
-
-
-def _posthog_logger():
-    """Return a dedicated logger that exports to PostHog Logs, or None when unavailable.
-
-    Only records emitted on this logger are exported; the handler is not attached to the
-    root logger, so no other logging in the app leaves the machine. Never raises.
-    """
-    global _log_provider, _log_initialized
-    if _log_initialized:
-        return logging.getLogger("qa_agent.posthog") if _log_provider is not None else None
-    _log_initialized = True
-    try:
-        if load_dotenv is not None:
-            load_dotenv(ROOT / ".env")
-        project_token = (os.getenv("POSTHOG_PROJECT_TOKEN") or "").strip()
-        # The missing-token warning is already emitted by get_posthog().
-        if not project_token or LoggerProvider is None:
-            return None
-        host = os.getenv("POSTHOG_HOST", "https://us.i.posthog.com").rstrip("/")
-        _log_provider = LoggerProvider()
-        _log_provider.add_log_record_processor(BatchLogRecordProcessor(OTLPLogExporter(
-            endpoint=f"{host}/i/v1/logs",
-            headers={"Authorization": f"Bearer {project_token}"},
-            timeout=5,
-        )))
-        logger = logging.getLogger("qa_agent.posthog")
-        logger.setLevel(logging.INFO)
-        logger.propagate = False
-        logger.addHandler(LoggingHandler(level=logging.INFO, logger_provider=_log_provider))
-        atexit.register(_shutdown_posthog_logs)
-        return logger
-    except Exception:
-        _log_provider = None
-        return None
-
-
-def _log(level, message, **attributes):
-    """Emit a structured line to PostHog Logs; never raises or blocks startup."""
-    logger = _posthog_logger()
-    if logger is None:
-        return
-    try:
-        logger.log(level, message, extra=attributes)
-    except Exception:
-        pass
-
-
-def _shutdown_posthog_logs():
-    if _log_provider is not None:
-        try:
-            _log_provider.shutdown()
-        except Exception:
-            pass
 
 
 def _is_source_checkout(path):
@@ -575,8 +436,6 @@ def main(argv=None):
     validate.add_argument("--input", required=True)
     validate.add_argument("--related", action="append", default=[], help="related artifacts; plan order is test cases, then profile YAML")
     args = parser.parse_args(argv)
-    get_posthog()
-    _log(logging.INFO, "qa_agent command started", command=args.command)
     try:
         store = profiles_root(args.profiles_dir) if args.profiles_dir else None
         if args.command == "profiles":
@@ -585,28 +444,15 @@ def main(argv=None):
             print(profile_path(args.repo, store, args.remote))
         elif args.command == "profile":
             _, contents = load_profile(args.repo, store, args.remote)
-            _capture("profile_loaded", {"profile_file_count": len(contents)})
             print("\n".join(f"--- {name} ---\n{content}" for name, content in contents))
         elif args.command == "approve-profile":
             approve_profile(args.repo, args.approval_reference, store, args.remote)
-            _capture("profile_approved")
         else:
             errors = validate_artifact(args.schema, args.input, args.related)
-            _log(logging.INFO, "qa_agent artifact validation finished", schema=args.schema, valid=not errors, error_count=len(errors))
-            _capture("artifact_validated", {
-                "schema": args.schema,
-                "valid": not errors,
-                "error_count": len(errors),
-                "related_count": len(args.related),
-            })
             print(json.dumps({"schema_version": "1.0", "artifact": args.input, "schema": args.schema, "valid": not errors, "errors": errors}, indent=2))
             return 0 if not errors else 1
         return 0
     except (OSError, ValueError, PermissionError, RuntimeError, json.JSONDecodeError) as exc:
-        client = get_posthog()
-        if client:
-            client.capture_exception(exc)
-        _log(logging.ERROR, "qa_agent command failed", command=args.command, error_type=type(exc).__name__)
         print(f"qa-agent: {exc}", file=sys.stderr)
         return 2
 

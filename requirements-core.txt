@@ -1,7 +1,2 @@
 PyYAML>=6.0,<7
 jsonschema>=4.20,<5
-posthog>=8,<9
-python-dotenv>=1.0.0
-opentelemetry-api
-opentelemetry-sdk
-opentelemetry-exporter-otlp-proto-http
