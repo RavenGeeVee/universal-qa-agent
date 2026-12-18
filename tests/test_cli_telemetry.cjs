@@ -41,7 +41,7 @@ test('telemetry consent, payload, suppression, rotation, and failures', async t 
   assert.equal(await install({ fetch: async () => { throw new Error('offline'); }, spawn: () => ({ status: 7 }) }), 7);
   const start = Date.now();
   assert.equal(await install({ fetch: () => new Promise(() => {}) }), 0);
-  assert.ok(Date.now() - start < 2000);
+  assert.ok(Date.now() - start < 4000);
   assert.equal(main(['telemetry', 'disable'], options), 0);
   assert.ok(!readFileSync(configFile, 'utf8').includes(first));
   await install();

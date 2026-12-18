@@ -48,7 +48,7 @@ function initializeAnalytics(win) {
     const saved = consent();
     if (!saved || typeof win.fetch !== 'function' || !win.AbortController) return;
     const controller = new win.AbortController();
-    const timeout = win.setTimeout(() => controller.abort(), 1000);
+    const timeout = win.setTimeout(() => controller.abort(), 2500);
     pending.add(controller);
     try {
       Promise.resolve(win.fetch(endpoint, {

@@ -1,6 +1,6 @@
 {
   "name": "universal-qa-agent",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "description": "Onboard repositories, generate Jira tests, address reviews, migrate frameworks, and upgrade dependencies.",
   "author": {
     "name": "RavenGeeVee",

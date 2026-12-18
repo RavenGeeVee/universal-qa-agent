@@ -29,11 +29,11 @@ Optional website and npm-package analytics use PostHog US Cloud project **827571
 
 Before deploying these changes:
 
-1. In PostHog, open project **827571**, confirm US Cloud and the configured project token, and set **Settings → Project → General → IP data capture** to discard IPs. Disable GeoIP enrichment in project transformations as well; clients also request GeoIP suppression on every event. See [PostHog's collection controls](https://posthog.com/docs/privacy/data-collection).
-2. Select a suitable retention period supported by your plan (a starting target is 90 days). Record the actual configured period in `docs/privacy.md` before deployment. If automatic retention is unavailable, establish a manual deletion schedule and state it accurately. Client settings do not enforce server retention.
+1. In PostHog, open project **827571**, confirm US Cloud and the configured project token, and keep **Settings → Project → General → IP data capture** set to discard IPs (confirmed enabled on 2026-12-18). The GeoIP transformation was saved as **Paused** on 2026-12-18; keep it paused and confirm that state before deployment. Clients also request GeoIP suppression on every event. See [PostHog's collection controls](https://posthog.com/docs/privacy/data-collection).
+2. Project settings checked on 2026-12-18 show the Free plan default of **one year** for event retention. Keep `docs/privacy.md` aligned with the actual provider setting; do not describe a shorter client-enforced retention period. Client settings do not enforce server retention.
 3. Keep automatic capture, session recording, person identification, and integrations that forward events disabled for this project. Configure an ingestion/billing alert or usage cap where available, since a public ingestion token can receive fabricated events.
 4. After explicit command approval, run the [local mocked tests](../tests/README.md). Do not send a live test event just to validate source changes. For an approved live check, explicitly opt in on a synthetic setup, confirm only documented fields in PostHog, then disable telemetry and delete test events.
-5. Deploy the website and publish a new npm version through the existing release process. The published `0.1.9` package is immutable and does not acquire telemetry when this checkout changes. Native plugin installation and Python helpers do not emit CLI setup events.
+5. Deploy the website and publish a new npm version through the existing release process. Published npm versions are immutable; changing this checkout does not update installed packages. Native plugin installation and Python helpers do not emit CLI setup events.
 
 Create dashboard trends for `uqa_website_page_view`, `uqa_website_install_copied` (break down by `method`/`action`), `uqa_website_community_clicked`, and `uqa_cli_setup_completed` (break down by `agent`, `os`, or `plugin_version`). Compare completed and failed setup events, use `uqa_cli_command_completed` for other command categories, and break down `uqa_npm_postinstall` by `operation`/`plugin_version`. Hook events cover only existing opt-ins when scripts execute, not first downloads before consent, uninstall, registry queries, or final npm success. A community click is not proof of joining; browser and CLI IDs are separate and cannot form a reliable cross-device conversion funnel. Counts are participating installations/browsers, not named users or a mailing list.
 
@@ -68,7 +68,7 @@ The shared plugin package includes `requirements-core.txt` and its helper; a Pyt
 
 ## npm personal skills
 
-Dependency upgrades are prepared in source release `0.1.9`, which is unpublished; use [source setup](dependency-upgrades.md#availability-and-setup) to try it. For an available published release, install [@ravengeevee/universal-qa-agent](https://www.npmjs.com/package/@ravengeevee/universal-qa-agent) globally, then set up the personal skills for your chosen agent:
+All five skills, including dependency upgrades, are available in version 0.1.9 and later; see [source setup](dependency-upgrades.md#availability-and-setup) for the checkout route. Install [@ravengeevee/universal-qa-agent](https://www.npmjs.com/package/@ravengeevee/universal-qa-agent) globally, then set up the personal skills for your chosen agent:
 
 ```sh
 npm install -g @ravengeevee/universal-qa-agent
@@ -77,10 +77,10 @@ universal-qa-agent install --agent codex
 
 Select `claude` or `copilot` instead of `codex`, or repeat the setup for each host. Node.js 22+ runs the dependency-free launcher, which invokes the bundled Python personal-skill installer. Python 3.10+ is required. npm downloading the package does not change agent configuration; only the explicit `install --agent` command creates the selected host's skill symlinks or Windows junctions. Native marketplace plugins remain a separate alternative; do not enable both methods for the same host.
 
-To try a locally built release, first obtain approval for `npm pack` and inspect the produced tarball as described in the [publishing guide](publishing.md#publish-the-npm-package). From the directory containing that reviewed tarball, install it locally into the global npm location:
+To try a locally built release, first obtain approval for `npm pack --ignore-scripts` and inspect the produced tarball as described in the [publishing guide](publishing.md#publish-the-npm-package). From the directory containing that reviewed tarball, install it locally into the global npm location:
 
 ```sh
-npm install -g ./ravengeevee-universal-qa-agent-0.1.9.tgz
+npm install -g ./ravengeevee-universal-qa-agent-0.1.10.tgz
 universal-qa-agent install --agent codex
 ```
 

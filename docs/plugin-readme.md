@@ -18,7 +18,7 @@ For profile storage, keep a source checkout of [the repository](https://github.c
 
 ## Install
 
-Dependency upgrades are included in prepared source release `0.1.9`, which is unpublished; see the [upgrade setup guide](https://github.com/RavenGeeVee/universal-qa-agent/blob/main/docs/dependency-upgrades.md#availability-and-setup). Select a release that includes the skills you need.
+All five skills are available in version 0.1.9 and later; see the [upgrade setup guide](https://github.com/RavenGeeVee/universal-qa-agent/blob/main/docs/dependency-upgrades.md#availability-and-setup). Release 0.1.10 adds consent-controlled website and CLI/npm telemetry plus community links. Python helpers stay local and do not initialize analytics SDKs.
 
 For npm personal skills, install the published [@ravengeevee/universal-qa-agent](https://www.npmjs.com/package/@ravengeevee/universal-qa-agent) package using Node.js 22+ and npm:
 

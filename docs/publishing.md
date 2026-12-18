@@ -2,7 +2,7 @@
 
 The distributable plugin is `plugins/universal-qa-agent`. Codex and Claude Code install the same shared skills, helper, schemas, and empty profile template. Their repository catalogs both use the stable marketplace identifier `universal-qa-local`; that identifier does not mean the repository must be private or local-only.
 
-The prepared source release `0.1.9` adds `qa-upgrade-dependencies` alongside onboarding, Jira generation, PR review, and framework migration. It has not been published. Verify registry availability before publishing and do not advertise dependency upgrades as available through npm until a release containing the skill is published. Source preparation, successful validation, npm publication, a GitHub release, and acceptance into a vendor directory are separate milestones. An npm release does not imply an OpenAI or Anthropic directory listing.
+All five skills are available in version 0.1.9 and later. Release 0.1.10 adds consent-controlled website and CLI/npm telemetry plus community links; Python helpers stay local and do not initialize analytics SDKs. Confirm registry availability before announcing any new release. Source preparation, successful validation, npm publication, a GitHub release, and acceptance into a vendor directory are separate milestones. An npm release does not imply an OpenAI or Anthropic directory listing.
 
 ## Release contents and metadata
 
@@ -35,7 +35,7 @@ After approval for this exact packaging command, run it from the source checkout
 rtk python3 scripts/package_plugin.py --archive
 ```
 
-It creates the release folder and `dist/universal-qa-agent-0.1.9.zip`. The ZIP opens directly into the plugin files: `plugin.json`, `.claude-plugin/`, `skills/`, and the remaining public resources, without a wrapper directory. `dist/` is ignored by Git; the clean release folder is committed.
+It creates the release folder and `dist/universal-qa-agent-0.1.10.zip`. The ZIP opens directly into the plugin files: `plugin.json`, `.claude-plugin/`, `skills/`, and the remaining public resources, without a wrapper directory. `dist/` is ignored by Git; the clean release folder is committed.
 
 This repository requires approval for every exact verification command. The following are proposed release checks, not a record that they have run:
 
@@ -63,7 +63,7 @@ After the checks pass and the release diff is approved:
 
 1. Commit the public source changes, both catalogs, and refreshed `plugins/universal-qa-agent` folder. Include the required `Co-authored-by: Codex <noreply@openai.com>` trailer for a Codex-created commit.
 2. Push the reviewed commit to the intended branch with explicit authorization.
-3. For automated npm publication, tag that reviewed commit as `v0.1.9` and publish a stable GitHub release after completing the one-time setup below. Confirm the tag and release destination before publishing. The generated plugin ZIP can be attached separately.
+3. For automated npm publication, tag that reviewed commit as `v0.1.10` and publish a stable GitHub release after completing the one-time setup below. Confirm the tag and release destination before publishing. The generated plugin ZIP can be attached separately.
 4. From a clean host setup, install from `RavenGeeVee/universal-qa-agent` using the [documented commands](../README.md#choose-your-installation). Check that it fetches the committed release rather than a development copy.
 
 Once pushed to an accessible repository, the catalogs provide direct GitHub distribution. That does not automatically put the plugin in either vendor's public directory.
@@ -90,7 +90,7 @@ Complete this one-time setup before publishing the first automated release:
 
 The workflow uses GitHub-hosted runners, Node.js 24, an npm CLI minimum-version guard, and OIDC with provenance. The workflow filename and environment must match the trusted-publisher configuration. See [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) for account setup and provider requirements.
 
-For each release, update all source and packaged versions together, complete the approved release checks and package review above, then push the reviewed commit. In GitHub **Releases → Draft a new release**, select that commit and a matching tag such as `v0.1.9`, add release notes, leave the prerelease option off, and publish. Publication proceeds automatically unless you configured required environment reviewers; in that case, approve the waiting `npm` deployment. Check the **Publish npm package** Actions run and npm availability before announcing success.
+For each release, update all source and packaged versions together, complete the approved release checks and package review above, then push the reviewed commit. In GitHub **Releases → Draft a new release**, select that commit and a matching tag such as `v0.1.10`, add release notes, leave the prerelease option off, and publish. Publication proceeds automatically unless you configured required environment reviewers; in that case, approve the waiting `npm` deployment. Check the **Publish npm package** Actions run and npm availability before announcing success.
 
 This workflow does not automatically run tests, builds, lint, or host validators. Those remain explicit, approved pre-release work under this repository's verification policy. Its metadata/package guards are publication preconditions, not evidence that the skills or CLI passed their tests. No dependency installation is needed for this package's zero-dependency Node launcher, and release caching is disabled.
 
@@ -100,15 +100,15 @@ An npm version cannot be overwritten. If authentication or a guard fails before 
 
 ### Manual npm publication
 
-The public package is `@ravengeevee/universal-qa-agent`. For subsequent releases, use an account with publishing access to this npm scope and select a new version; do not try to republish `0.1.6`. Keep long-term ownership independent of temporary organization access. The npm package has no runtime Node dependencies and no automatic installation hook; its launcher requires Node.js 22+ and delegates explicit setup to the bundled Python installer.
+The public package is `@ravengeevee/universal-qa-agent`. For subsequent releases, use an account with publishing access to this npm scope and select a new version; never attempt to overwrite an existing version. Keep long-term ownership independent of temporary organization access. The npm package has no runtime Node dependencies and a telemetry-only `postinstall` hook that reads existing consent and never configures an agent automatically; its launcher requires Node.js 22+ and delegates explicit setup to the bundled Python installer.
 
 Publish from the repository root, where `package.json` defines an explicit public-file allowlist. Do not publish the whole checkout or change the existing marketplace sources simply because npm metadata exists. The npm package must include the shared skills, helper, personal installer, launcher, both plugin manifests, schemas, requirements, empty profile template, license, and icon. It must exclude private profiles/feedback, credentials, tests, developer configuration, `scripts/package_plugin.py`, and the nested `plugins/` release tree.
 
 After approval for each exact verification command, inspect the planned contents, build a tarball, and inspect the actual archive before publishing:
 
 ```sh
-rtk npm pack --dry-run
-rtk npm pack
+rtk npm pack --ignore-scripts --dry-run
+rtk npm pack --ignore-scripts
 ```
 
 Confirm root-layout resources, metadata/version consistency, CLI executable packaging, exclusions, and install behavior in an approved disposable environment. Run the helper and Node tests proposed above; tarball creation does not establish that runtime setup works. A local/global npm install used for testing can modify command links and personal skill locations, so review that action's exact destination first. Do not run `universal-qa-agent install` against a real home directory as an unattended release check.
@@ -117,7 +117,7 @@ Only after package review and explicit authorization for the external publicatio
 
 ```sh
 npm login --registry=https://registry.npmjs.org/
-npm publish --access public --registry=https://registry.npmjs.org/
+npm publish --ignore-scripts --access public --registry=https://registry.npmjs.org/
 ```
 
 Public scoped packages require the appropriate npm authentication. Follow the current [npm scoped-package publishing guide](https://docs.npmjs.com/creating-and-publishing-scoped-public-packages/). An npm release is separate from the OpenAI and Anthropic directory submissions below.

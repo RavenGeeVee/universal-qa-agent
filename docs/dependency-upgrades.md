@@ -2,11 +2,11 @@
 
 Use `qa-upgrade-dependencies` to check an automation repository for newer dependency versions, assess compatibility, and adapt the framework after its author or authorized maintainer approves a concrete plan. It works with the repository's actual language, package manager, and test stack, including UI, backend API/service, mobile, integration, and contract tests.
 
-This is an on-demand skill. Installing it does not create a background watcher, scheduled job, automatic update PR, or package installation hook. Invoke it again when you want a fresh version check. A newer release does not necessarily deprecate an API, and a deprecated API may still work; the skill records the actual changes relevant to the proposed version range.
+This is an on-demand skill. Installing it does not create a background watcher, scheduled job, automatic update PR, or dependency-upgrade installation hook. Invoke it again when you want a fresh version check. A newer release does not necessarily deprecate an API, and a deprecated API may still work; the skill records the actual changes relevant to the proposed version range.
 
 ## Availability and setup
 
-Dependency upgrades are included in prepared source release `0.1.9`, which has not been published. Use the updated source checkout until an installed release explicitly includes the skill. From that checkout, rerun the personal-skill installer with the prepared Python environment:
+Dependency upgrades are available in version 0.1.9 and later through the published npm package, native plugins, or source-checkout skills. For source installation, run the personal-skill installer with the prepared Python environment:
 
 ```sh
 python3 scripts/install_agent_skills.py --agent codex

@@ -50,7 +50,8 @@ class HelperPrivacyTests(unittest.TestCase):
     def load_helper(self, path):
         spec = importlib.util.spec_from_file_location("privacy_helper", path)
         helper = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(helper)
+        with mock.patch("sys.dont_write_bytecode", True):
+            spec.loader.exec_module(helper)
         return helper
 
     def test_imports_stay_local_with_configured_token(self):

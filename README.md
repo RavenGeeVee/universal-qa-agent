@@ -26,7 +26,7 @@ Each coding agent supplies its own model and tools. The local Python helper hand
 
 Install once per machine and use the workflows across your automation repositories. Choose one installation method per host to avoid duplicate skills. All three native plugin installations use the same release at `plugins/universal-qa-agent`; host manifests provide compatibility while root `skills/` supplies the shared workflows. Personal links require keeping their source checkout or global npm package available. Profile discovery uses a local source checkout even for installed packages, unless you select a store explicitly. Local installation does not provision cloud agent environments or enable plugins in every Copilot client.
 
-All five skills, including dependency upgrades, are included in published [npm version 0.1.9](https://www.npmjs.com/package/@ravengeevee/universal-qa-agent/v/0.1.9).
+All five skills, including dependency upgrades, are available in version 0.1.9 and later. Release 0.1.10 adds consent-controlled website and CLI/npm telemetry plus community links. Python helpers stay local and do not initialize analytics SDKs.
 
 ## npm installation
 
@@ -37,7 +37,7 @@ npm install -g @ravengeevee/universal-qa-agent
 universal-qa-agent install --agent codex
 ```
 
-For a locally built release, an approved `npm pack` produces a tarball you can install with `npm install -g ./ravengeevee-universal-qa-agent-0.1.9.tgz`, then use the same explicit setup command. Global installation changes command links; setup changes the selected host's skill links. Use an approved environment for installation testing. See the [local tarball route](docs/local-development.md#npm-personal-skills).
+For a locally built release, an approved `npm pack --ignore-scripts` produces a tarball you can install with `npm install -g ./ravengeevee-universal-qa-agent-0.1.10.tgz`, then use the same explicit setup command. Global installation changes command links; setup changes the selected host's skill links. Use an approved environment for installation testing. See the [local tarball route](docs/local-development.md#npm-personal-skills).
 
 Use `--agent claude` or `--agent copilot` instead, or repeat the setup command for another host. This creates personal skill links through the same Python installer used by a source checkout. npm installation alone does not configure an agent. Its optional telemetry `postinstall` hook only reads existing consent; agent setup remains an explicit command. The CLI requires Python 3.10+ and accepts an absolute interpreter path through `UQA_PYTHON`.
 

@@ -73,7 +73,7 @@ function capture(status, event, properties, { env, platform, configFile, fetch, 
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload), redirect: 'error', signal: controller.signal,
         })),
-        new Promise(resolve => { timer = setTimeout(() => { controller.abort(); resolve(); }, 800); }),
+        new Promise(resolve => { timer = setTimeout(() => { controller.abort(); resolve(); }, 2500); }),
       ]);
     } catch { /* Best effort: telemetry never changes the command result. */ }
     finally { clearTimeout(timer); controller.abort(); }

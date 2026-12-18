@@ -6,7 +6,7 @@ The skill coordinates the active coding agent; it is not a bundled universal sou
 
 ## Availability
 
-Migration is included in prepared source release `0.1.9`, which has not been published. Use the updated source checkout until a published release explicitly includes this skill. From that checkout, use the prepared Python environment and rerun the personal-skill installer:
+Migration is available in version 0.1.9 and later through the published npm package, native plugins, or source-checkout skills. For source installation, use the prepared Python environment and run the personal-skill installer:
 
 ```sh
 python3 scripts/install_agent_skills.py --agent codex
