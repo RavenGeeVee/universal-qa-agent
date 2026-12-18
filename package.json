@@ -28,7 +28,7 @@
     "assets/icon.svg"
   ],
   "scripts": {
-    "test": "node --test tests/test_npm_cli.cjs"
+    "test": "node --test tests/test_npm_cli.cjs tests/test_cli_telemetry.cjs tests/test_website_analytics.cjs"
   },
   "publishConfig": {
     "access": "public",

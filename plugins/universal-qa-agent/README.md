@@ -82,6 +82,10 @@ The skills ask for approval before implementation and exact verification command
 
 ## Support and data handling
 
+Website analytics and npm CLI setup telemetry are separate opt-ins, off by default. The CLI supports `universal-qa-agent telemetry enable|disable|status`; opted-in setup events include a random installation ID, version, selected agent, OS family, and outcome. `DO_NOT_TRACK=1` and CI suppress sending. Native plugin installation and skill invocations do not emit these events. Read the [analytics policy and controls](https://github.com/RavenGeeVee/universal-qa-agent/blob/main/docs/privacy.md#optional-analytics) before enabling.
+
+[Join the community](https://github.com/RavenGeeVee/universal-qa-agent/discussions/1) to introduce yourself, ask questions, suggest improvements, and share how you use the skills. Follow [Announcements](https://github.com/RavenGeeVee/universal-qa-agent/discussions/categories/announcements) for release updates.
+
 Report a sanitized issue through [GitHub Issues](https://github.com/RavenGeeVee/universal-qa-agent/issues). Keep repository names, paths, tickets, credentials, and private test data out of public reports. Read the [data-handling notice](https://github.com/RavenGeeVee/universal-qa-agent/blob/main/docs/privacy.md). Your chosen agent and connected services process the context you provide under their own policies.
 
 Project documentation and updates: [RavenGeeVee/universal-qa-agent](https://github.com/RavenGeeVee/universal-qa-agent). License: [MIT](LICENSE).

@@ -4,6 +4,16 @@ This reference describes the full Universal QA Agent workflows shared by Codex, 
 
 Onboarding saves repository knowledge in the agent repository's profile store. Jira generation presents structured planning artifacts and, after approval, changes automation files in the target repository. PR review presents comment dispositions and reply drafts, then applies approved fixes to the target repository. Framework migration creates an approved separate destination repository and private resumable progress documents while leaving the source read-only. A plan, a generated test, and a passing test run are separate outcomes.
 
+## Optional analytics preferences
+
+These are installation/browser preferences, separate from skill outputs and repository profiles. Collection is off until explicitly enabled; see the [analytics policy](privacy.md#optional-analytics) for event fields, controls, and deletion.
+
+| Artifact | Document type | Location and behavior |
+| --- | --- | --- |
+| CLI `telemetry.json` | JSON (`.json`) | User configuration directory under `universal-qa-agent/`, outside the agent/target repositories and npm package. Created when enabling or disabling telemetry; stores consent and, only while enabled, a random installation ID. `telemetry status` prints its location. |
+| Website `uqa-website-analytics-v1` | JSON value in browser local storage, not a repository file | Saved when a visitor chooses an analytics preference; includes a separate random browser ID only while enabled. |
+| PostHog events | Structured event records held by PostHog US Cloud | Sent only with the relevant opt-in. No local event log or retry queue is created. Server retention is configured separately by the maintainer. |
+
 ## Repository onboarding: `qa-onboard-repo`
 
 The helper locates the profile store using [the configured discovery order](local-development.md#shared-profiles-across-agents). The default layout is:

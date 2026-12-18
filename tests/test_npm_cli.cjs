@@ -10,6 +10,7 @@ function invoke(args, overrides = {}) {
   const status = main(args, {
     env: {},
     platform: 'linux',
+    configFile: path.join(__dirname, 'fixtures', 'absent-cli-consent.json'),
     spawn: (...call) => { calls.push(call); return { status: 0 }; },
     out: line => output.push(line),
     error: line => errors.push(line),

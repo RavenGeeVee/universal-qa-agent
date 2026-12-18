@@ -1,6 +1,33 @@
 # Privacy and data handling
 
-Universal QA Agent is a set of instructions and a local Python helper. It does not operate a hosted QA service, include telemetry, or automatically send profiles or feedback to its maintainer. Your chosen coding agent and its connected tools process the information used during a workflow under their own account, organization, retention, and privacy settings.
+Universal QA Agent provides workflow instructions, a local Python helper, and an npm setup CLI. Website analytics and CLI setup telemetry are optional and off until you explicitly enable each one. Profiles and workflow feedback are not automatically sent to the maintainer. Your chosen coding agent and its connected tools process the information used during a workflow under their own account, organization, retention, and privacy settings.
+
+## Optional analytics
+
+Website analytics and CLI telemetry send predefined events to the maintainer's PostHog US Cloud project through `https://us.i.posthog.com/i/v0/e/`. They use separate random IDs and separate consent settings; neither consent enables the other. IDs are pseudonymous: they can associate events from the same browser or installation, but are not linked by this project to names, email addresses, GitHub accounts, or community participation. Download counts are not unique users, and these events represent only participating browsers/installations.
+
+| Surface | Events and application-supplied fields |
+| --- | --- |
+| Website | `uqa_website_page_view`, `uqa_website_install_copied`, `uqa_website_community_clicked`, `uqa_website_setup_guide_clicked`; random browser ID and `surface: website`; command-copy events also include the installation method (`codex`, `claude`, `copilot`, `npm`, or `source`) and action (`install` or `upgrade`) |
+| npm CLI | `uqa_cli_setup_completed`, `uqa_cli_setup_failed`; random installation ID, `surface: cli`, plugin version, selected agent, OS family, and success/failure |
+
+No repository names, paths, Git remotes, usernames, prompts, source code, Jira content, command arguments or copied text, full page URLs, query strings, referrers, credentials, or raw error messages are included in event payloads. We do not load a PostHog SDK, enable automatic capture, record sessions, or identify person profiles. Events request no GeoIP enrichment (`$geoip_disable: true`), no person-profile processing, and a null IP property. PostHog still receives the connection's IP address and HTTP metadata while serving requests; project-side IP discard settings and the provider's own infrastructure policies apply. See [PostHog's privacy policy](https://posthog.com/privacy).
+
+### Your controls
+
+- **Website:** choose **Enable analytics** in the website's **Optional analytics** section. Choose **Disable analytics** to stop future events, cancel pending requests where possible, and remove the browser ID from local preferences. The choice is stored in browser local storage as `uqa-website-analytics-v1`, scoped by the browser to the site origin. Clearing site storage also withdraws saved consent. Do Not Track and Global Privacy Control suppress events, even with a saved opt-in. With blocked storage or JavaScript disabled, analytics stays off.
+- **CLI:** run `universal-qa-agent telemetry enable` to opt in, `universal-qa-agent telemetry status` to inspect consent and the local ID, or `universal-qa-agent telemetry disable` to stop collection and remove the saved ID. These control commands do not send events. `DO_NOT_TRACK=1` and truthy `CI` suppress setup telemetry; `CI=false`, `0`, `no`, and `off` are treated as false. There is no install hook or automatic opt-in prompt.
+- **Other installation routes:** native plugin installation, direct Python helper commands, and skill invocations do not emit these CLI events. Enabling CLI telemetry measures subsequent CLI setup attempts, not every use of a skill.
+
+CLI preferences live in `universal-qa-agent/telemetry.json` under the user configuration directory: `~/Library/Application Support` on macOS, `%APPDATA%` (or the user profile's `AppData/Roaming`) on Windows, and absolute `$XDG_CONFIG_HOME` (or `~/.config`) on other systems. They stay outside repository profiles and npm-managed files. Uninstalling the package does not remove this file; disable telemetry or remove the file to withdraw consent. Re-enabling after disabling creates a fresh ID.
+
+Analytics failures do not change setup results. Requests have a short timeout, are not queued or retried, and may be blocked by your network or browser. Withdrawing consent stops future collection; it cannot recall events already received by PostHog. Joining a discussion or following announcements is independent of analytics consent and does not subscribe you to email marketing.
+
+### Retention and deletion
+
+Local preferences remain until disabled or removed. Received events remain subject to the PostHog project's configured retention and provider backups; this client code does not enforce server-side expiry. Maintainers must document the actual configured retention before deployment; see the [analytics operations checklist](local-development.md#analytics-operations). No fixed server-side expiry is claimed by this source configuration.
+
+For deletion, note your browser ID shown in **Optional analytics**, or your installation ID from `telemetry status`, before disabling. For website events, the stored PostHog distinct ID is `web-` followed by the displayed browser ID. Contact the maintainer using the contact options on [their GitHub profile](https://github.com/RavenGeeVee), with the ID and approximate date range. Avoid posting the ID publicly; if no private contact channel is available, open a sanitized issue asking for one without including the ID. The maintainer can use the ID to locate events, subject to PostHog's deletion capabilities and backup policies. Losing an ID can prevent locating its events.
 
 ## Information used by the workflows
 

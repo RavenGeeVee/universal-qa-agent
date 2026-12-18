@@ -30,6 +30,7 @@ if (navigator.clipboard && window.isSecureContext) {
       try {
         await navigator.clipboard.writeText(command.textContent.trim());
         status.textContent = 'Command copied. Review it before running it in your terminal.';
+        document.dispatchEvent(new CustomEvent('uqa-command-copied', { detail: button.getAttribute('data-copy') }));
       } catch {
         status.textContent = 'Clipboard access is unavailable. Select and copy the command above.';
       }

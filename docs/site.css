@@ -40,3 +40,11 @@
 
 .hero-maintenance-link{display:block;margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;font-weight:650;line-height:1.7;color:var(--green)}
 .dependency-section{border-top:1px solid var(--line)}
+
+.analytics-controls{border-top:1px solid var(--line);padding-block:28px;font-size:13px;color:var(--muted)}
+.analytics-controls h2{font-family:var(--sans);font-size:18px;letter-spacing:0;color:var(--ink);margin-bottom:12px}
+.analytics-controls .hero-actions{margin-block:16px;gap:12px}
+.analytics-decline{background:var(--white);color:var(--ink);border-color:var(--line)}
+.analytics-controls button:disabled{opacity:.65;cursor:not-allowed}
+#analytics-status{overflow-wrap:anywhere}
+.site-footer nav{flex-wrap:wrap}

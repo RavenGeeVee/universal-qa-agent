@@ -1,5 +1,7 @@
 # Universal QA Agent
 
+[Join the community](https://github.com/RavenGeeVee/universal-qa-agent/discussions/1) · Ask questions, share your setup, suggest improvements, and follow release announcements.
+
 Build and maintain automated tests that follow your repository's existing conventions. Universal QA Agent works with **Codex**, **Claude Code**, and **GitHub Copilot** using five shared workflows:
 
 - **qa-onboard-repo** inspects an automation repository and creates an evidence-backed profile of its framework, structure, conventions, and reusable patterns.
@@ -24,7 +26,7 @@ Each coding agent supplies its own model and tools. The local Python helper hand
 
 Install once per machine and use the workflows across your automation repositories. Choose one installation method per host to avoid duplicate skills. All three native plugin installations use the same release at `plugins/universal-qa-agent`; host manifests provide compatibility while root `skills/` supplies the shared workflows. Personal links require keeping their source checkout or global npm package available. Profile discovery uses a local source checkout even for installed packages, unless you select a store explicitly. Local installation does not provision cloud agent environments or enable plugins in every Copilot client.
 
-Dependency upgrades are included in prepared source release `0.1.9`, which has not been published. Use the [source installation route](docs/dependency-upgrades.md#availability-and-setup) to try the newest skill. Install a release that explicitly includes the workflows you need.
+All five skills, including dependency upgrades, are included in published [npm version 0.1.9](https://www.npmjs.com/package/@ravengeevee/universal-qa-agent/v/0.1.9).
 
 ## npm installation
 
@@ -42,6 +44,18 @@ Use `--agent claude` or `--agent copilot` instead, or repeat the setup command f
 Install PyYAML and jsonschema separately in a dedicated environment, and make that interpreter available to the agent. Keep an existing source checkout for profile discovery, or set an absolute `UQA_PROFILES_DIR` in each agent process when using npm without a checkout. Profiles must stay outside the npm package and caches. The CLI does not persist environment variables into other processes. See [npm setup and Python commands](docs/local-development.md#npm-personal-skills).
 
 Use the persistent global install rather than `npx` or `npm exec`; transient-cache skill installation is rejected. In a fresh target-repository session, invoke the personal skills as `$qa-onboard-repo` in Codex, `/qa-onboard-repo` in Claude Code, or by name in Copilot. After profile approval, use `jira-test-generator` the same way. Choose either personal skills or a native plugin per host.
+
+## Optional analytics
+
+CLI setup telemetry is off by default. To share limited setup metrics with PostHog US Cloud, review the [analytics policy](docs/privacy.md#optional-analytics), then use:
+
+```sh
+universal-qa-agent telemetry enable
+universal-qa-agent telemetry status
+universal-qa-agent telemetry disable
+```
+
+These are separate controls: enable opts in, status inspects local preferences, and disable removes the installation ID and stops future collection. Events include a random installation ID, plugin version, selected agent, OS family, and setup outcome. `DO_NOT_TRACK=1` and CI suppress sending. No repository content or raw errors are sent; skill invocations and direct Python helpers are not tracked. Website analytics requires its own consent in the site's **Optional analytics** section. Analytics does not subscribe you to community notifications or identify downloaders.
 
 ## Prerequisites and Python setup
 
@@ -310,6 +324,12 @@ Restart the agent afterward. Updates do not install Python dependencies or move 
 | `tests/` | Helper, installation, packaging, and release consistency tests |
 
 The coding agent performs analysis, scenario design, and code editing; deterministic checks run in the Python helper. Contributors edit the root sources and refresh the release package before publishing. Packaging and repository verification follow the exact-command approval policy; see [release maintenance](docs/local-development.md#release-maintenance).
+
+## Community
+
+Start with the [welcome discussion](https://github.com/RavenGeeVee/universal-qa-agent/discussions/1) and tell us which agent, stack, and workflow you use. Browse [Q&A](https://github.com/RavenGeeVee/universal-qa-agent/discussions/categories/q-a) for help, suggest improvements in [Ideas](https://github.com/RavenGeeVee/universal-qa-agent/discussions/categories/ideas), or share your experience in [Show and tell](https://github.com/RavenGeeVee/universal-qa-agent/discussions/categories/show-and-tell). Follow [Announcements](https://github.com/RavenGeeVee/universal-qa-agent/discussions/categories/announcements) for release updates.
+
+Report reproducible bugs through [GitHub Issues](https://github.com/RavenGeeVee/universal-qa-agent/issues). Keep company details, private repository names, credentials, and confidential code out of public posts.
 
 ## Publishing
 

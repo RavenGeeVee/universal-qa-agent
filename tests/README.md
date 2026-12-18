@@ -14,10 +14,10 @@ Run from the project root only after approving the exact command. On Windows, us
 python3 -m unittest discover -s tests -p 'test_qa_agent.py'
 ```
 
-The npm launcher has separate Node tests for host routing, Python selection, invalid inputs, subprocess errors, and rejection of transient npm-exec skill installation. Run only after approving the exact command:
+The npm launcher has separate Node tests for host routing, Python selection, invalid inputs, subprocess errors, rejection of transient npm-exec skill installation, and opt-in telemetry consent, payload limits, suppression, and failure handling. Website analytics tests use a simulated browser and mocked transport for consent gating, fixed event fields, privacy preferences, withdrawal across tabs, and storage/network failures. No test should send live analytics. Run only after approving the exact command:
 
 ```sh
-node --test tests/test_npm_cli.cjs
+node --test tests/test_npm_cli.cjs tests/test_cli_telemetry.cjs tests/test_website_analytics.cjs
 ```
 
 These tests do not demonstrate that an npm tarball contains the expected files or that installation works on every host. Inspect `npm pack --dry-run` and the produced tarball, then approve a clean global-package installation and agent setup before claiming npm runtime compatibility. Packing and installation are not run automatically.
