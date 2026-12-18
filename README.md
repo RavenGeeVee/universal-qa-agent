@@ -39,7 +39,7 @@ universal-qa-agent install --agent codex
 
 For a locally built release, an approved `npm pack` produces a tarball you can install with `npm install -g ./ravengeevee-universal-qa-agent-0.1.9.tgz`, then use the same explicit setup command. Global installation changes command links; setup changes the selected host's skill links. Use an approved environment for installation testing. See the [local tarball route](docs/local-development.md#npm-personal-skills).
 
-Use `--agent claude` or `--agent copilot` instead, or repeat the setup command for another host. This creates personal skill links through the same Python installer used by a source checkout. npm installation alone does not configure an agent; there is no automatic `postinstall` setup. The CLI requires Python 3.10+ and accepts an absolute interpreter path through `UQA_PYTHON`.
+Use `--agent claude` or `--agent copilot` instead, or repeat the setup command for another host. This creates personal skill links through the same Python installer used by a source checkout. npm installation alone does not configure an agent. Its optional telemetry `postinstall` hook only reads existing consent; agent setup remains an explicit command. The CLI requires Python 3.10+ and accepts an absolute interpreter path through `UQA_PYTHON`.
 
 Install PyYAML and jsonschema separately in a dedicated environment, and make that interpreter available to the agent. Keep an existing source checkout for profile discovery, or set an absolute `UQA_PROFILES_DIR` in each agent process when using npm without a checkout. Profiles must stay outside the npm package and caches. The CLI does not persist environment variables into other processes. See [npm setup and Python commands](docs/local-development.md#npm-personal-skills).
 
@@ -47,7 +47,7 @@ Use the persistent global install rather than `npx` or `npm exec`; transient-cac
 
 ## Optional analytics
 
-CLI setup telemetry is off by default. To share limited setup metrics with PostHog US Cloud, review the [analytics policy](docs/privacy.md#optional-analytics), then use:
+CLI and npm package lifecycle telemetry are off by default. To share limited command and installation metrics with PostHog US Cloud, review the [analytics policy](docs/privacy.md#optional-analytics), then use:
 
 ```sh
 universal-qa-agent telemetry enable
@@ -55,7 +55,7 @@ universal-qa-agent telemetry status
 universal-qa-agent telemetry disable
 ```
 
-These are separate controls: enable opts in, status inspects local preferences, and disable removes the installation ID and stops future collection. Events include a random installation ID, plugin version, selected agent, OS family, and setup outcome. `DO_NOT_TRACK=1` and CI suppress sending. No repository content or raw errors are sent; skill invocations and direct Python helpers are not tracked. Website analytics requires its own consent in the site's **Optional analytics** section. Analytics does not subscribe you to community notifications or identify downloaders.
+These are separate controls: enable opts in, status inspects local preferences, and disable removes the installation ID and stops future collection. Events cover CLI setup, help/version requests, and invalid-command outcomes, plus npm postinstall activity when lifecycle scripts run. Fields are limited to a random installation ID, plugin version, OS family, fixed command/operation names, outcome where known, and selected agent for setup. Consent must explicitly cover both scopes; setup-only preferences do not authorize this collection. `DO_NOT_TRACK=1` and CI suppress sending. Telemetry control commands stay local. No repository content, arguments, or raw errors are sent; skill invocations and direct Python helpers are not tracked. First installs before consent, operations with scripts disabled, npm registry queries, and uninstall activity are not observed; postinstall is not proof the entire npm operation succeeded. Website analytics requires its own consent in the site's **Optional analytics** section. Analytics does not subscribe you to community notifications or identify downloaders.
 
 ## Prerequisites and Python setup
 

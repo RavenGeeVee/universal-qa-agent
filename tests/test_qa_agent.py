@@ -575,7 +575,11 @@ class PluginPackageTests(unittest.TestCase):
         )
         self.assertFalse(npm.get("dependencies", {}))
         self.assertFalse(npm.get("devDependencies", {}))
-        self.assertEqual({"test"}, set(npm.get("scripts", {})))
+        self.assertEqual({"test", "postinstall"}, set(npm.get("scripts", {})))
+        self.assertEqual(
+            "node bin/universal-qa-agent.cjs _npm-postinstall",
+            npm["scripts"]["postinstall"],
+        )
 
     def test_npm_files_allow_only_public_runtime_resources(self):
         root = SCRIPT.parents[1]

@@ -6,7 +6,7 @@ Package tests check that the Codex and Claude/Copilot marketplace catalogs point
 
 Publication tests cover matching publisher and repository metadata, the local-execution declaration, bundled square SVG icons, and the standalone README mapping. Archive tests cover files at the ZIP root, private-profile exclusion, refusal to replace an existing archive, unsafe-version rejection, and the optional archive command route.
 
-Npm package tests check version/license parity with the plugin, the explicit CLI entry point, Node requirements, the public runtime allowlist, and the absence of runtime dependencies or installation hooks. Distribution fixtures include the CLI, npm manifest, and shared Python installer; the source-only packager remains excluded. Storage tests ensure an installed package and its personal-skill links cannot become the default profile store: a real source checkout must be found or an absolute store override supplied.
+Npm package tests check version/license parity with the plugin, the explicit CLI entry point, Node requirements, the public runtime allowlist, and the absence of runtime dependencies and the exact opt-in telemetry-only postinstall entry point. Distribution fixtures include the CLI, npm manifest, and shared Python installer; the source-only packager remains excluded. Storage tests ensure an installed package and its personal-skill links cannot become the default profile store: a real source checkout must be found or an absolute store override supplied.
 
 Run from the project root only after approving the exact command. On Windows, use `py -3` instead of `python3`.
 
@@ -14,7 +14,7 @@ Run from the project root only after approving the exact command. On Windows, us
 python3 -m unittest discover -s tests -p 'test_qa_agent.py'
 ```
 
-The npm launcher has separate Node tests for host routing, Python selection, invalid inputs, subprocess errors, rejection of transient npm-exec skill installation, and opt-in telemetry consent, payload limits, suppression, and failure handling. Website analytics tests use a simulated browser and mocked transport for consent gating, fixed event fields, privacy preferences, withdrawal across tabs, and storage/network failures. No test should send live analytics. Run only after approving the exact command:
+The npm launcher has separate Node tests for host routing, Python selection, invalid inputs, subprocess errors, rejection of transient npm-exec skill installation, and opt-in telemetry consent, payload limits, suppression, and failure handling. CLI telemetry cases cover command classification without arguments, consent-scope versioning, and guarded npm lifecycle events that never invoke Python or create consent. Website analytics tests use a simulated browser and mocked transport for consent gating, fixed event fields, privacy preferences, withdrawal across tabs, and storage/network failures. No test should send live analytics. Run only after approving the exact command:
 
 ```sh
 node --test tests/test_npm_cli.cjs tests/test_cli_telemetry.cjs tests/test_website_analytics.cjs
